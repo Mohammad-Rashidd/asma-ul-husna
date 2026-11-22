@@ -78,6 +78,8 @@ function findPlayableIndex(startIndex: number, direction: 1 | -1): number {
 export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  const playbackRateRef = useRef(1);
+
   const endedHandlerRef = useRef<(() => void) | null>(null);
 
   const [currentName, setCurrentName] = useState<AllahName | null>(null);
@@ -121,6 +123,9 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
     const handleMetadata = () => {
       setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+
+      audio.defaultPlaybackRate = playbackRateRef.current;
+      audio.playbackRate = playbackRateRef.current;
     };
 
     const handlePlay = () => {
@@ -213,6 +218,10 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
     audio.loop = repeat;
 
     audio.load();
+
+    // Apply selected playback speed
+    audio.defaultPlaybackRate = playbackRateRef.current;
+    audio.playbackRate = playbackRateRef.current;
 
     setCurrentName(name);
 
@@ -416,14 +425,19 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
   // --------------------------------------------------
 
   const setPlaybackRate = (rate: number) => {
-    const validRates = [0.75, 1, 1.25, 1.5, 2];
+    const validRates = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
     if (!validRates.includes(rate)) return;
 
+    playbackRateRef.current = rate;
+
     setPlaybackRateState(rate);
 
-    if (audioRef.current) {
-      audioRef.current.playbackRate = rate;
+    const audio = audioRef.current;
+
+    if (audio) {
+      audio.defaultPlaybackRate = rate;
+      audio.playbackRate = rate;
     }
   };
 

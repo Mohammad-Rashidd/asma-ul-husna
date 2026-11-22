@@ -1,27 +1,38 @@
 import { Routes, Route } from "react-router";
 
 import Home from "./pages/Home";
+
 import NameDetails from "./pages/NameDetails";
 
+import Favourites from "./pages/Favourites";
+
 import { AudioPlayerProvider } from "./features/names/context/AudioPlayerContext";
+
+import { FavoritesProvider } from "./features/names/context/FavoritesContext";
 
 import AudioPlayerBar from "./components/ui/AudioPlayerBar";
 
 function App() {
   return (
     <AudioPlayerProvider>
-      <Routes>
-        <Route path="/" element={<Home />} />
+      <FavoritesProvider>
+        <Routes>
+          <Route path="/" element={<Home />} />
 
-        <Route path="/names/:id" element={<NameDetails />} />
+          <Route path="/names/:id" element={<NameDetails />} />
 
-        <Route
-          path="*"
-          element={<h1 className="p-10 text-center">Page not found</h1>}
-        />
-      </Routes>
+          <Route path="/favourites" element={<Favourites />} />
 
-      <AudioPlayerBar />
+          <Route
+            path="*"
+            element={<h1 className="p-10 text-center">Page not found</h1>}
+          />
+        </Routes>
+
+        {/* Global Audio Player */}
+
+        <AudioPlayerBar />
+      </FavoritesProvider>
     </AudioPlayerProvider>
   );
 }

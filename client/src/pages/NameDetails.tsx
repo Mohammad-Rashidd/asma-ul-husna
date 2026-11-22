@@ -6,6 +6,8 @@ import Navbar from "../components/layout/Navbar";
 
 import NameAudioButton from "../features/names/components/NameAudioButton";
 
+import FavoriteButton from "../features/names/components/FavoriteButton";
+
 function NameDetails() {
   const { id } = useParams();
 
@@ -74,8 +76,12 @@ function NameDetails() {
               {name.transliteration}
             </h2>
 
-            <div className="mt-8 flex justify-center">
+            {/* Audio and Favourite Buttons */}
+
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <NameAudioButton name={name} variant="large" />
+
+              <FavoriteButton nameId={name.id} variant="large" />
             </div>
 
             {/* Meaning */}

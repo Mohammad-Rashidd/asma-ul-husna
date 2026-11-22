@@ -4,6 +4,8 @@ import type { AllahName } from "../types/name";
 
 import NameAudioButton from "./NameAudioButton";
 
+import FavoriteButton from "./FavoriteButton";
+
 interface NameCardProps {
   name: AllahName;
 }
@@ -14,17 +16,21 @@ function NameCard({ name }: NameCardProps) {
       dir="ltr"
       className="group h-full rounded-2xl border border-brand-900/10 bg-white p-6 shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-gold-600/50 hover:shadow-xl"
     >
-      {/* Number and Audio Button */}
+      {/* Number and Action Buttons */}
 
       <div className="flex items-center justify-between">
         <span className="flex size-9 items-center justify-center rounded-full bg-cream-100 text-sm font-semibold text-brand-900">
           {String(name.id).padStart(2, "0")}
         </span>
 
-        <NameAudioButton name={name} />
+        <div className="flex items-center gap-2">
+          <FavoriteButton nameId={name.id} />
+
+          <NameAudioButton name={name} />
+        </div>
       </div>
 
-      {/* Name Details Link */}
+      {/* Name Details */}
 
       <Link
         to={`/names/${name.id}`}

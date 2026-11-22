@@ -170,8 +170,10 @@ function AudioPlayerBar() {
             }}
             aria-label="Playback speed"
             title="Playback speed"
-            className="rounded-lg border border-brand-900/15 bg-white px-2 py-2 text-xs font-medium text-brand-900 outline-none focus:border-gold-600"
+            className="rounded-lg border border-brand-900/15 bg-white px-2 py-2 text-xs font-semibold text-brand-900 outline-none focus:border-gold-600"
           >
+            <option value={0.5}>0.5x</option>
+
             <option value={0.75}>0.75x</option>
 
             <option value={1}>1x</option>

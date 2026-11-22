@@ -1,0 +1,111 @@
+import { Link } from "react-router";
+
+import { Heart, ArrowLeft } from "lucide-react";
+
+import Navbar from "../components/layout/Navbar";
+
+import NameCard from "../features/names/components/NameCard";
+
+import { names } from "../features/names/data/names";
+
+import { useFavorites } from "../features/names/context/FavoritesContext";
+
+function Favourites() {
+  const { favoriteIds, clearFavorites } = useFavorites();
+
+  // Retrieve favourite names
+
+  const favoriteNames = names.filter((name) => favoriteIds.includes(name.id));
+
+  return (
+    <>
+      <Navbar />
+
+      <main className="min-h-screen bg-cream-50 px-5 py-16 sm:px-6">
+        <div className="mx-auto max-w-7xl">
+          {/* Back Navigation */}
+
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-brand-900 transition-colors hover:text-gold-600"
+          >
+            <ArrowLeft size={18} />
+            Back to Home
+          </Link>
+
+          {/* Heading */}
+
+          <div className="mx-auto mt-12 max-w-2xl text-center">
+            <Heart size={35} className="mx-auto text-gold-600" />
+
+            <h1 className="mt-5 text-3xl font-bold text-brand-900 sm:text-4xl">
+              My Favourites
+            </h1>
+
+            <p className="mt-4 text-base leading-8 text-ink-900/65">
+              Your collection of favourite names of Allah.
+            </p>
+
+            <p className="mt-3 text-sm font-medium text-gold-600">
+              {favoriteNames.length} Favourite
+              {favoriteNames.length !== 1 ? "s" : ""}
+            </p>
+          </div>
+
+          {/* Favourite Names */}
+
+          {favoriteNames.length > 0 ? (
+            <>
+              {/* Clear All */}
+
+              <div className="mt-10 flex justify-end">
+                <button
+                  type="button"
+                  onClick={clearFavorites}
+                  className="text-sm font-semibold text-red-600 transition-colors hover:text-red-700"
+                >
+                  Clear All
+                </button>
+              </div>
+
+              {/* Grid */}
+
+              <div
+                dir="rtl"
+                className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+              >
+                {favoriteNames.map((name) => (
+                  <NameCard key={name.id} name={name} />
+                ))}
+              </div>
+            </>
+          ) : (
+            /* Empty State */
+
+            <div className="mx-auto mt-16 max-w-lg rounded-2xl border border-brand-900/10 bg-white px-6 py-14 text-center shadow-sm">
+              <Heart size={42} className="mx-auto text-gold-600/60" />
+
+              <h2 className="mt-5 text-xl font-bold text-brand-900">
+                No Favourites Yet
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-ink-900/60">
+                You haven't saved any names yet. Explore the 99 beautiful names
+                and add your favourites using the heart button.
+              </p>
+
+              <Link
+                to="/#names"
+                className="mt-7 inline-flex rounded-full bg-brand-900 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+              >
+                Explore Names
+              </Link>
+            </div>
+          )}
+        </div>
+      </main>
+    </>
+  );
+}
+
+export default Favourites;
