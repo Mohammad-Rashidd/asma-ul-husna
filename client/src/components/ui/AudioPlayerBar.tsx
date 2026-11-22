@@ -1,4 +1,13 @@
-import { Pause, Play, Repeat, X } from "lucide-react";
+import {
+  Pause,
+  Play,
+  Repeat,
+  X,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 
 import { useAudioPlayer } from "../../features/names/context/AudioPlayerContext";
 
@@ -21,10 +30,20 @@ function AudioPlayerBar() {
     currentTime,
     duration,
     repeat,
+    volume,
+    playbackRate,
+    playbackMode,
+    hasPrevious,
+    hasNext,
     error,
+
     toggleName,
+    playNext,
+    playPrevious,
     seek,
     toggleRepeat,
+    setVolume,
+    setPlaybackRate,
     stop,
   } = useAudioPlayer();
 
@@ -33,32 +52,71 @@ function AudioPlayerBar() {
   return (
     <div className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-5xl rounded-2xl border border-brand-900/15 bg-white/95 p-4 shadow-xl backdrop-blur-md">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        {/* Play / Pause */}
+        {/* PLAYBACK CONTROLS */}
 
-        <button
-          type="button"
-          onClick={() => void toggleName(currentName)}
-          disabled={!currentName.audioUrl}
-          aria-label={isPlaying ? "Pause audio" : "Play audio"}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-900 text-white transition-colors hover:bg-brand-800 disabled:opacity-50"
-        >
-          {isPlaying ? <Pause size={19} /> : <Play size={19} />}
-        </button>
+        <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-start">
+          {/* Previous */}
 
-        {/* Current Name and Progress */}
+          <button
+            type="button"
+            onClick={() => void playPrevious()}
+            disabled={!hasPrevious}
+            aria-label="Previous name"
+            className="flex size-9 items-center justify-center rounded-full text-brand-900 transition-colors hover:bg-sage-100 disabled:cursor-not-allowed disabled:opacity-30"
+          >
+            <SkipBack size={19} />
+          </button>
+
+          {/* Play / Pause */}
+
+          <button
+            type="button"
+            onClick={() => void toggleName(currentName)}
+            aria-label={isPlaying ? "Pause audio" : "Play audio"}
+            className="flex size-11 items-center justify-center rounded-full bg-brand-900 text-white transition-colors hover:bg-brand-800"
+          >
+            {isPlaying ? <Pause size={19} /> : <Play size={19} />}
+          </button>
+
+          {/* Next */}
+
+          <button
+            type="button"
+            onClick={() => void playNext()}
+            disabled={!hasNext}
+            aria-label="Next name"
+            className="flex size-9 items-center justify-center rounded-full text-brand-900 transition-colors hover:bg-sage-100 disabled:cursor-not-allowed disabled:opacity-30"
+          >
+            <SkipForward size={19} />
+          </button>
+        </div>
+
+        {/* CURRENT NAME AND PROGRESS */}
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-3">
-            <span className="arabic text-2xl text-brand-900" dir="rtl">
+            <span
+              className="arabic text-2xl text-brand-900"
+              dir="rtl"
+              lang="ar"
+            >
               {currentName.arabic}
             </span>
 
-            <span className="truncate text-sm font-bold text-ink-900">
-              {currentName.transliteration}
-            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-ink-900">
+                {currentName.transliteration}
+              </p>
+
+              <p className="text-[10px] font-medium uppercase tracking-wider text-gold-600">
+                {playbackMode === "playlist"
+                  ? "Full Recitation"
+                  : "Individual Pronunciation"}
+              </p>
+            </div>
           </div>
 
-          {/* Progress Bar */}
+          {/* Progress */}
 
           <input
             type="range"
@@ -66,11 +124,15 @@ function AudioPlayerBar() {
             max={duration || 1}
             step={0.1}
             value={duration > 0 ? Math.min(currentTime, duration) : 0}
-            disabled={!currentName.audioUrl || duration === 0}
-            onChange={(event) => seek(Number(event.target.value))}
+            disabled={duration === 0}
+            onChange={(event) => {
+              seek(Number(event.target.value));
+            }}
             aria-label="Audio progress"
-            className="mt-3 w-full cursor-pointer accent-brand-900 disabled:cursor-not-allowed"
+            className="mt-2 w-full cursor-pointer accent-brand-900 disabled:cursor-not-allowed"
           />
+
+          {/* Duration */}
 
           <div className="flex justify-between text-xs text-ink-900/50">
             <span>{formatTime(currentTime)}</span>
@@ -79,35 +141,86 @@ function AudioPlayerBar() {
           </div>
         </div>
 
-        {/* Repeat */}
+        {/* EXTRA CONTROLS */}
 
-        <button
-          type="button"
-          onClick={toggleRepeat}
-          aria-label="Toggle repeat"
-          aria-pressed={repeat}
-          className={`flex size-10 shrink-0 items-center justify-center rounded-full transition-colors ${
-            repeat
-              ? "bg-brand-900 text-white"
-              : "bg-sage-100 text-brand-900 hover:bg-sage-50"
-          }`}
-        >
-          <Repeat size={18} />
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+          {/* Repeat */}
 
-        {/* Close Player */}
+          <button
+            type="button"
+            onClick={toggleRepeat}
+            aria-label="Repeat current name"
+            aria-pressed={repeat}
+            title="Repeat current name"
+            className={`flex size-9 items-center justify-center rounded-full transition-colors ${
+              repeat
+                ? "bg-brand-900 text-white"
+                : "bg-sage-100 text-brand-900 hover:bg-sage-50"
+            }`}
+          >
+            <Repeat size={17} />
+          </button>
 
-        <button
-          type="button"
-          onClick={stop}
-          aria-label="Close audio player"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink-900/60 transition-colors hover:bg-red-50 hover:text-red-600"
-        >
-          <X size={19} />
-        </button>
+          {/* Playback Speed */}
+
+          <select
+            value={playbackRate}
+            onChange={(event) => {
+              setPlaybackRate(Number(event.target.value));
+            }}
+            aria-label="Playback speed"
+            title="Playback speed"
+            className="rounded-lg border border-brand-900/15 bg-white px-2 py-2 text-xs font-medium text-brand-900 outline-none focus:border-gold-600"
+          >
+            <option value={0.75}>0.75x</option>
+
+            <option value={1}>1x</option>
+
+            <option value={1.25}>1.25x</option>
+
+            <option value={1.5}>1.5x</option>
+
+            <option value={2}>2x</option>
+          </select>
+
+          {/* Volume */}
+
+          <div className="flex items-center gap-2">
+            {volume === 0 ? (
+              <VolumeX size={18} className="text-brand-900" />
+            ) : (
+              <Volume2 size={18} className="text-brand-900" />
+            )}
+
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={volume}
+              onChange={(event) => {
+                setVolume(Number(event.target.value));
+              }}
+              aria-label="Volume"
+              className="w-16 cursor-pointer accent-brand-900"
+            />
+          </div>
+
+          {/* Close */}
+
+          <button
+            type="button"
+            onClick={stop}
+            aria-label="Close audio player"
+            title="Stop audio"
+            className="flex size-9 items-center justify-center rounded-full text-ink-900/60 transition-colors hover:bg-red-50 hover:text-red-600"
+          >
+            <X size={18} />
+          </button>
+        </div>
       </div>
 
-      {/* Audio Error */}
+      {/* ERROR MESSAGE */}
 
       {error && (
         <p role="status" className="mt-2 text-xs text-red-600">

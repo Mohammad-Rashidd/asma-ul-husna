@@ -9,17 +9,49 @@ import {
 
 import type { AllahName } from "../types/name";
 
+import { names } from "../data/names";
+
+type PlaybackMode = "single" | "playlist";
+
 interface AudioPlayerContextType {
   currentName: AllahName | null;
+
   isPlaying: boolean;
+
   currentTime: number;
+
   duration: number;
+
   repeat: boolean;
+
+  volume: number;
+
+  playbackRate: number;
+
+  playbackMode: PlaybackMode;
+
+  hasPrevious: boolean;
+
+  hasNext: boolean;
+
   error: string | null;
 
   toggleName: (name: AllahName) => Promise<void>;
+
+  playAll: () => Promise<void>;
+
+  playNext: () => Promise<void>;
+
+  playPrevious: () => Promise<void>;
+
   seek: (time: number) => void;
+
   toggleRepeat: () => void;
+
+  setVolume: (volume: number) => void;
+
+  setPlaybackRate: (rate: number) => void;
+
   stop: () => void;
 }
 
@@ -29,8 +61,24 @@ interface AudioPlayerProviderProps {
   children: ReactNode;
 }
 
+function findPlayableIndex(startIndex: number, direction: 1 | -1): number {
+  for (
+    let index = startIndex;
+    index >= 0 && index < names.length;
+    index += direction
+  ) {
+    if (names[index].audioUrl) {
+      return index;
+    }
+  }
+
+  return -1;
+}
+
 export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const endedHandlerRef = useRef<(() => void) | null>(null);
 
   const [currentName, setCurrentName] = useState<AllahName | null>(null);
 
@@ -42,23 +90,37 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
   const [repeat, setRepeat] = useState(false);
 
+  const [volume, setVolumeState] = useState(1);
+
+  const [playbackRate, setPlaybackRateState] = useState(1);
+
+  const [playbackMode, setPlaybackMode] = useState<PlaybackMode>("single");
+
   const [error, setError] = useState<string | null>(null);
 
-  // Create one audio instance
+  // --------------------------------------------------
+  // CREATE AUDIO INSTANCE
+  // --------------------------------------------------
 
   useEffect(() => {
     const audio = new Audio();
 
     audio.preload = "metadata";
 
+    audio.volume = volume;
+
+    audio.playbackRate = playbackRate;
+
     audioRef.current = audio;
+
+    // Audio events
 
     const handleTimeUpdate = () => {
       setCurrentTime(audio.currentTime);
     };
 
     const handleMetadata = () => {
-      setDuration(audio.duration || 0);
+      setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
     };
 
     const handlePlay = () => {
@@ -71,65 +133,126 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
     const handleEnded = () => {
       setIsPlaying(false);
+
+      setCurrentTime(audio.duration || 0);
+
+      // Automatically play next name in playlist mode
+
+      endedHandlerRef.current?.();
     };
 
     const handleError = () => {
       setIsPlaying(false);
-      setError("Unable to load audio. Please check the audio file.");
+
+      setError("Unable to load this audio recording.");
     };
 
     audio.addEventListener("timeupdate", handleTimeUpdate);
+
     audio.addEventListener("loadedmetadata", handleMetadata);
+
     audio.addEventListener("durationchange", handleMetadata);
+
     audio.addEventListener("play", handlePlay);
+
     audio.addEventListener("pause", handlePause);
+
     audio.addEventListener("ended", handleEnded);
+
     audio.addEventListener("error", handleError);
 
     return () => {
       audio.pause();
 
       audio.removeEventListener("timeupdate", handleTimeUpdate);
+
       audio.removeEventListener("loadedmetadata", handleMetadata);
+
       audio.removeEventListener("durationchange", handleMetadata);
+
       audio.removeEventListener("play", handlePlay);
+
       audio.removeEventListener("pause", handlePause);
+
       audio.removeEventListener("ended", handleEnded);
+
       audio.removeEventListener("error", handleError);
 
       audio.removeAttribute("src");
+
       audio.load();
 
       audioRef.current = null;
     };
   }, []);
 
-  // Play or pause a particular name
+  // --------------------------------------------------
+  // PLAY A NAME
+  // --------------------------------------------------
+
+  const playName = async (
+    name: AllahName,
+    mode: PlaybackMode,
+  ): Promise<boolean> => {
+    const audio = audioRef.current;
+
+    if (!audio) return false;
+
+    if (!name.audioUrl) {
+      setError(`Audio for ${name.transliteration} is unavailable.`);
+
+      return false;
+    }
+
+    setError(null);
+
+    audio.pause();
+
+    audio.src = name.audioUrl;
+
+    audio.loop = repeat;
+
+    audio.load();
+
+    setCurrentName(name);
+
+    setCurrentTime(0);
+
+    setDuration(0);
+
+    setPlaybackMode(mode);
+
+    try {
+      await audio.play();
+
+      return true;
+    } catch {
+      setIsPlaying(false);
+
+      setError(`Unable to play ${name.transliteration}.`);
+
+      return false;
+    }
+  };
+
+  // --------------------------------------------------
+  // TOGGLE INDIVIDUAL NAME
+  // --------------------------------------------------
 
   const toggleName = async (name: AllahName) => {
     const audio = audioRef.current;
 
     if (!audio) return;
 
-    // Check whether audio exists
-
     if (!name.audioUrl) {
-      audio.pause();
-
-      setCurrentName(name);
-      setCurrentTime(0);
-      setDuration(0);
-
-      setError(
-        `Audio recording for ${name.transliteration} has not been added yet.`,
-      );
+      setError(`Audio for ${name.transliteration} is unavailable.`);
 
       return;
     }
 
     setError(null);
 
-    // Same name: toggle playback
+    // Same name: Play or Pause
 
     if (currentName?.id === name.id) {
       if (audio.paused) {
@@ -137,10 +260,12 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
           audio.currentTime = 0;
         }
 
+        audio.loop = repeat;
+
         try {
           await audio.play();
         } catch {
-          setError("Unable to play this audio.");
+          setError("Unable to play this recording.");
         }
       } else {
         audio.pause();
@@ -149,38 +274,116 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
       return;
     }
 
-    // Different name: stop previous audio
+    // Different name: Individual playback
 
-    audio.pause();
+    await playName(name, "single");
+  };
 
-    audio.src = name.audioUrl;
+  // --------------------------------------------------
+  // PLAY ALL NAMES
+  // --------------------------------------------------
 
-    audio.loop = repeat;
+  const playAll = async () => {
+    const firstIndex = findPlayableIndex(0, 1);
 
-    setCurrentName(name);
+    if (firstIndex === -1) {
+      setError("No audio recordings are available.");
 
-    setCurrentTime(0);
+      return;
+    }
 
-    setDuration(0);
+    // Full playlist should progress automatically
 
-    try {
-      await audio.play();
-    } catch {
-      setError("Unable to play this audio.");
+    setRepeat(false);
+
+    if (audioRef.current) {
+      audioRef.current.loop = false;
+    }
+
+    await playName(names[firstIndex], "playlist");
+  };
+
+  // --------------------------------------------------
+  // NEXT NAME
+  // --------------------------------------------------
+
+  const playNext = async () => {
+    if (!currentName) return;
+
+    const currentIndex = names.findIndex((name) => name.id === currentName.id);
+
+    const nextIndex = findPlayableIndex(currentIndex + 1, 1);
+
+    if (nextIndex === -1) {
+      setError("This is the last available recording.");
+
+      return;
+    }
+
+    await playName(names[nextIndex], playbackMode);
+  };
+
+  // --------------------------------------------------
+  // PREVIOUS NAME
+  // --------------------------------------------------
+
+  const playPrevious = async () => {
+    if (!currentName) return;
+
+    const currentIndex = names.findIndex((name) => name.id === currentName.id);
+
+    const previousIndex = findPlayableIndex(currentIndex - 1, -1);
+
+    if (previousIndex === -1) {
+      setError("This is the first available recording.");
+
+      return;
+    }
+
+    await playName(names[previousIndex], playbackMode);
+  };
+
+  // --------------------------------------------------
+  // AUTO NEXT
+  // --------------------------------------------------
+
+  endedHandlerRef.current = () => {
+    if (playbackMode !== "playlist" || !currentName) {
+      return;
+    }
+
+    const currentIndex = names.findIndex((name) => name.id === currentName.id);
+
+    const nextIndex = findPlayableIndex(currentIndex + 1, 1);
+
+    if (nextIndex !== -1) {
+      void playName(names[nextIndex], "playlist");
+    } else {
+      // Playlist completed
+
+      setPlaybackMode("single");
+
+      setIsPlaying(false);
     }
   };
 
-  // Seek audio
+  // --------------------------------------------------
+  // SEEK AUDIO
+  // --------------------------------------------------
 
   const seek = (time: number) => {
     const audio = audioRef.current;
 
-    if (!audio || !Number.isFinite(audio.duration)) return;
+    if (!audio || !Number.isFinite(audio.duration)) {
+      return;
+    }
 
     audio.currentTime = Math.max(0, Math.min(time, audio.duration));
   };
 
-  // Repeat functionality
+  // --------------------------------------------------
+  // REPEAT
+  // --------------------------------------------------
 
   const toggleRepeat = () => {
     setRepeat((previous) => {
@@ -194,7 +397,39 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
     });
   };
 
-  // Stop audio completely
+  // --------------------------------------------------
+  // VOLUME CONTROL
+  // --------------------------------------------------
+
+  const setVolume = (value: number) => {
+    const newVolume = Math.max(0, Math.min(1, value));
+
+    setVolumeState(newVolume);
+
+    if (audioRef.current) {
+      audioRef.current.volume = newVolume;
+    }
+  };
+
+  // --------------------------------------------------
+  // PLAYBACK SPEED
+  // --------------------------------------------------
+
+  const setPlaybackRate = (rate: number) => {
+    const validRates = [0.75, 1, 1.25, 1.5, 2];
+
+    if (!validRates.includes(rate)) return;
+
+    setPlaybackRateState(rate);
+
+    if (audioRef.current) {
+      audioRef.current.playbackRate = rate;
+    }
+  };
+
+  // --------------------------------------------------
+  // STOP
+  // --------------------------------------------------
 
   const stop = () => {
     const audio = audioRef.current;
@@ -203,7 +438,9 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
     audio.pause();
 
-    audio.currentTime = 0;
+    audio.removeAttribute("src");
+
+    audio.load();
 
     setCurrentName(null);
 
@@ -211,8 +448,24 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
     setDuration(0);
 
+    setPlaybackMode("single");
+
     setError(null);
   };
+
+  // --------------------------------------------------
+  // PREVIOUS / NEXT AVAILABILITY
+  // --------------------------------------------------
+
+  const currentIndex = currentName
+    ? names.findIndex((name) => name.id === currentName.id)
+    : -1;
+
+  const hasPrevious =
+    currentIndex > 0 && findPlayableIndex(currentIndex - 1, -1) !== -1;
+
+  const hasNext =
+    currentIndex !== -1 && findPlayableIndex(currentIndex + 1, 1) !== -1;
 
   return (
     <AudioPlayerContext.Provider
@@ -222,10 +475,21 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
         currentTime,
         duration,
         repeat,
+        volume,
+        playbackRate,
+        playbackMode,
+        hasPrevious,
+        hasNext,
         error,
+
         toggleName,
+        playAll,
+        playNext,
+        playPrevious,
         seek,
         toggleRepeat,
+        setVolume,
+        setPlaybackRate,
         stop,
       }}
     >
@@ -234,7 +498,7 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
   );
 }
 
-// Custom hook
+// CUSTOM HOOK
 
 export function useAudioPlayer() {
   const context = useContext(AudioPlayerContext);
