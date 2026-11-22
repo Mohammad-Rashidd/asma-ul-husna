@@ -12,6 +12,8 @@ import { notFoundHandler } from "./middleware/not-found.middleware.js";
 
 import { errorHandler } from "./middleware/error.middleware.js";
 
+import namesRoutes from "./routes/names.routes.js";
+
 const app = express();
 
 // Security
@@ -52,6 +54,8 @@ app.get("/", (_req, res) => {
 // API routes
 
 app.use("/api/v1/health", healthRoutes);
+
+app.use("/api/v1/names", namesRoutes);
 
 // Error handling
 
