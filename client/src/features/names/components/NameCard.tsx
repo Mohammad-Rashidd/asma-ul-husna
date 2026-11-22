@@ -14,7 +14,7 @@ function NameCard({ name }: NameCardProps) {
     >
       <article
         dir="ltr"
-        className="h-full rounded-2xl border border-brand-900/10 bg-white p-6 shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:border-gold-600/40 group-hover:shadow-lg"
+       className="h-full rounded-2xl border border-brand-900/10 bg-white p-6 shadow-md transition-all duration-300 group-hover:-translate-y-1 group-hover:border-gold-600/50 group-hover:shadow-xl"
       >
         <div className="flex items-center justify-between">
           <span className="flex size-9 items-center justify-center rounded-full bg-cream-100 text-sm font-semibold text-brand-900">

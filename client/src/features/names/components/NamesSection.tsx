@@ -5,7 +5,7 @@ function NamesSection() {
   return (
     <section
       id="names"
-      className="scroll-mt-24 bg-cream-100/60 px-5 py-20 sm:px-6 sm:py-24"
+      className="scroll-mt-24 border-y border-brand-900/10 bg-sage-100 px-5 py-20 sm:px-6 sm:py-24"
     >
       <div className="mx-auto max-w-7xl">
         {/* Section Heading */}

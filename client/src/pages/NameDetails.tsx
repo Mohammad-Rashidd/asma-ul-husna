@@ -51,7 +51,7 @@ function NameDetails() {
 
           {/* Name Details Card */}
 
-          <section className="mt-10 rounded-3xl border border-brand-900/10 bg-white px-6 py-14 text-center shadow-sm sm:px-12">
+          <section className="mt-10 rounded-3xl border border-brand-900/10 bg-cream-100 px-6 py-14 text-center shadow-sm sm:px-12">
             <p className="text-sm font-semibold uppercase tracking-[0.25em] text-gold-600">
               Name {String(name.id).padStart(2, "0")} of 99
             </p>
@@ -87,38 +87,54 @@ function NameDetails() {
 
           {/* Previous and Next Navigation */}
 
-          <div className="mt-8 flex items-center justify-between gap-4">
+          <div className="mx-auto mt-7 flex max-w-3xl items-center justify-between gap-3">
+            {/* Previous Name */}
+
             {previousName ? (
               <Link
                 to={`/names/${previousName.id}`}
-                className="flex items-center gap-2 rounded-xl border border-brand-900/10 bg-white px-4 py-4 text-sm font-medium text-brand-900 transition-colors hover:bg-cream-100 sm:px-6"
+                aria-label={`Previous name: ${previousName.transliteration}`}
+                className="group inline-flex max-w-[48%] min-w-0 items-center gap-2 rounded-xl border border-brand-900/15 bg-white px-3 py-2.5 shadow-sm transition-all duration-300 hover:border-gold-600/50 hover:shadow-md sm:px-4"
               >
-                <ArrowLeft size={18} />
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sage-100 text-gold-600 transition-colors group-hover:bg-brand-900 group-hover:text-white">
+                  <ArrowLeft size={16} />
+                </div>
 
-                <span>
-                  Previous
-                  <span className="hidden sm:block">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-ink-900/50">
+                    Previous
+                  </p>
+
+                  <p className="mt-0.5 truncate text-sm font-semibold text-brand-900 transition-colors group-hover:text-gold-600">
                     {previousName.transliteration}
-                  </span>
-                </span>
+                  </p>
+                </div>
               </Link>
             ) : (
               <div />
             )}
 
+            {/* Next Name */}
+
             {nextName ? (
               <Link
                 to={`/names/${nextName.id}`}
-                className="flex items-center gap-2 rounded-xl border border-brand-900/10 bg-white px-4 py-4 text-sm font-medium text-brand-900 transition-colors hover:bg-cream-100 sm:px-6"
+                aria-label={`Next name: ${nextName.transliteration}`}
+                className="group inline-flex max-w-[48%] min-w-0 items-center justify-end gap-2 rounded-xl border border-brand-900/15 bg-white px-3 py-2.5 text-right shadow-sm transition-all duration-300 hover:border-gold-600/50 hover:shadow-md sm:px-4"
               >
-                <span className="text-right">
-                  Next
-                  <span className="hidden sm:block">
-                    {nextName.transliteration}
-                  </span>
-                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-ink-900/50">
+                    Next
+                  </p>
 
-                <ArrowRight size={18} />
+                  <p className="mt-0.5 truncate text-sm font-semibold text-brand-900 transition-colors group-hover:text-gold-600">
+                    {nextName.transliteration}
+                  </p>
+                </div>
+
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sage-100 text-gold-600 transition-colors group-hover:bg-brand-900 group-hover:text-white">
+                  <ArrowRight size={16} />
+                </div>
               </Link>
             ) : (
               <div />
