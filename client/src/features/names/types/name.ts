@@ -3,4 +3,6 @@ export interface AllahName {
   arabic: string;
   transliteration: string;
   meaning: string;
+
+  audioUrl?: string;
 }

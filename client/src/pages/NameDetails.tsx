@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { names } from "../features/names/data/names";
 import Navbar from "../components/layout/Navbar";
 
+import NameAudioButton from "../features/names/components/NameAudioButton";
+
 function NameDetails() {
   const { id } = useParams();
 
@@ -71,6 +73,10 @@ function NameDetails() {
             <h2 className="mt-10 text-3xl font-bold text-ink-900 sm:text-4xl">
               {name.transliteration}
             </h2>
+
+            <div className="mt-8 flex justify-center">
+              <NameAudioButton name={name} variant="large" />
+            </div>
 
             {/* Meaning */}
 
