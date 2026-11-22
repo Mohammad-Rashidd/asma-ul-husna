@@ -1,0 +1,458 @@
+{
+  "info": {
+    "_postman_id": "8913a54b-bb9d-4f38-95de-9c4921bba1c1",
+    "name": "Asma ul Husna API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60359437",
+    "_collection_link": "https://rashidmohammad0912-7775511.postman.co/workspace/648e6f6c-6622-4e37-8045-be5017ec4e6d/collection/60359437-8913a54b-bb9d-4f38-95de-9c4921bba1c1?action=share&source=collection_link&creator=60359437"
+  },
+  "item": [
+    {
+      "name": "Get All Names",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response success is true\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.success).to.be.true;\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Names should be an array\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.data).to.be.an(\"array\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Pagination information exists\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.pagination).to.have.property(\"page\");\r",
+              "    pm.expect(response.pagination).to.have.property(\"limit\");\r",
+              "    pm.expect(response.pagination).to.have.property(\"total\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/names",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "names"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Names With Pagination",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Should return maximum three names\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.data.length).to.be.at.most(3);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Pagination values are correct\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.pagination.page).to.eql(1);\r",
+              "    pm.expect(response.pagination.limit).to.eql(3);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response contains pagination information\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.pagination).to.have.property(\"total\");\r",
+              "    pm.expect(response.pagination).to.have.property(\"totalPages\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/names?page=1&limit=3",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "names"],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "3"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Name By ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Correct name is returned\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.data.id).to.eql(1);\r",
+              "    pm.expect(response.data.transliteration).to.eql(\"Ar-Rahman\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/names/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "names", "1"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Search Names",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Search returns status 200\", () => {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Search result is an array\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.data).to.be.an(\"array\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Search count matches result length\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.count).to.eql(response.data.length);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/names/search?q=merciful",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "names", "search"],
+          "query": [
+            {
+              "key": "q",
+              "value": "merciful"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Search Arabic Names",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Arabic search returns an array\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.data).to.be.an(\"array\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Arabic search finds Ar-Rahman\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(\r",
+              "        response.data.some(name => name.id === 1)\r",
+              "    ).to.be.true;\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Search count matches results\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.count).to.eql(response.data.length);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/names/search?q=الرحمن",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "names", "search"],
+          "query": [
+            {
+              "key": "q",
+              "value": "الرحمن"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Related Names",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Previous and next names are correct\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.data.current.id).to.eql(2);\r",
+              "    pm.expect(response.data.previous.id).to.eql(1);\r",
+              "    pm.expect(response.data.next.id).to.eql(3);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/names/2/related",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "names", "2", "related"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Invalid Name",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 404\", () => {\r",
+              "    pm.response.to.have.status(404);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Correct error message\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.success).to.be.false;\r",
+              "    pm.expect(response.message).to.eql(\"Name not found.\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/names/999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "names", "999"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Invalid Pagination",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", () => {\r",
+              "    pm.response.to.have.status(400);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Invalid pagination is rejected\", () => {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.success).to.be.false;\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/names?page=0&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "names"],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Unknown Endpoint",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Unknown route returns 404\", () => {\r",
+              "    pm.response.to.have.status(404);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/unknown",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "unknown"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Health endpoint is working\", () => {\r",
+              "    pm.response.to.have.status(200);\r",
+              "\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.expect(response.success).to.be.true;\r",
+              "    pm.expect(response.data.status).to.eql(\"OK\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "health"]
+        }
+      },
+      "response": []
+    }
+  ]
+}
