@@ -1,1 +1,65 @@
+@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap");
+
 @import "tailwindcss";
+
+@theme {
+  /* Typography */
+  --font-sans: "Inter", sans-serif;
+  --font-arabic: "Amiri", serif;
+
+  /* Brand Colors */
+  --color-brand-950: #052e2b;
+  --color-brand-900: #064e3b;
+  --color-brand-800: #065f46;
+  --color-brand-700: #047857;
+
+  /* Accent */
+  --color-gold-500: #c6a15b;
+
+  /* Background */
+  --color-cream-50: #fbfaf6;
+  --color-cream-100: #f4f0e6;
+
+  /* Text */
+  --color-ink-900: #17231f;
+}
+
+:root {
+  font-family: var(--font-sans);
+  color: var(--color-ink-900);
+  background: var(--color-cream-50);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Arabic Typography */
+
+.arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  unicode-bidi: isolate;
+}
