@@ -9,7 +9,7 @@ import {
 
 // GET ALL NAMES
 
-export const getAllNames: RequestHandler = (req, res) => {
+export const getAllNames: RequestHandler = async (req, res) => {
   const page = req.query.page === undefined ? 1 : Number(req.query.page);
 
   const limit = req.query.limit === undefined ? 99 : Number(req.query.limit);
@@ -25,6 +25,7 @@ export const getAllNames: RequestHandler = (req, res) => {
   ) {
     res.status(400).json({
       success: false,
+
       message: "Invalid pagination parameters.",
     });
 
@@ -34,15 +35,18 @@ export const getAllNames: RequestHandler = (req, res) => {
   if (query !== undefined && typeof query !== "string") {
     res.status(400).json({
       success: false,
+
       message: "Search query must be a string.",
     });
 
     return;
   }
 
-  const result = fetchAllNames({
+  const result = await fetchAllNames({
     page,
+
     limit,
+
     query: query as string | undefined,
   });
 
@@ -59,7 +63,7 @@ export const getAllNames: RequestHandler = (req, res) => {
 
 // GET NAME BY ID
 
-export const getNameById: RequestHandler = (req, res) => {
+export const getNameById: RequestHandler = async (req, res) => {
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id < 1) {
@@ -72,7 +76,7 @@ export const getNameById: RequestHandler = (req, res) => {
     return;
   }
 
-  const name = fetchNameById(id);
+  const name = await fetchNameById(id);
 
   if (!name) {
     res.status(404).json({
@@ -95,7 +99,7 @@ export const getNameById: RequestHandler = (req, res) => {
 
 // SEARCH NAMES
 
-export const searchNames: RequestHandler = (req, res) => {
+export const searchNames: RequestHandler = async (req, res) => {
   const query = req.query.q;
 
   if (typeof query !== "string" || !query.trim()) {
@@ -108,7 +112,7 @@ export const searchNames: RequestHandler = (req, res) => {
     return;
   }
 
-  const result = searchNamesService(query);
+  const result = await searchNamesService(query);
 
   res.status(200).json({
     success: true,
@@ -123,7 +127,7 @@ export const searchNames: RequestHandler = (req, res) => {
 
 // GET PREVIOUS AND NEXT NAMES
 
-export const getRelatedNames: RequestHandler = (req, res) => {
+export const getRelatedNames: RequestHandler = async (req, res) => {
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id < 1) {
@@ -136,7 +140,7 @@ export const getRelatedNames: RequestHandler = (req, res) => {
     return;
   }
 
-  const result = fetchRelatedNames(id);
+  const result = await fetchRelatedNames(id);
 
   if (!result) {
     res.status(404).json({

@@ -2,32 +2,62 @@ import "dotenv/config";
 
 import app from "./app.js";
 
+import { connectDB } from "./config/db.js";
+
 const PORT = Number(process.env.PORT) || 5000;
 
-const server = app.listen(PORT, () => {
-  console.log(`
-  ====================================
+async function startServer() {
+  try {
+    // Connect to MongoDB first
 
-      ASMA UL HUSNA API SERVER
+    await connectDB();
 
-  ====================================
+    // Start Express only after successful connection
 
-      Environment: ${process.env.NODE_ENV}
+    const server = app.listen(PORT, () => {
+      console.log(`
+      ====================================
 
-      Port: ${PORT}
+          ASMA UL HUSNA API SERVER
 
-      URL: http://localhost:${PORT}
+      ====================================
 
-  ====================================
-  `);
-});
+          Environment: ${process.env.NODE_ENV}
 
-// Handle unexpected application errors
+          Port: ${PORT}
 
-process.on("unhandledRejection", (reason) => {
-  console.error("Unhandled Rejection:", reason);
+          URL: http://localhost:${PORT}
 
-  server.close(() => {
+          Database: Connected
+
+      ====================================
+      `);
+    });
+
+    // Graceful shutdown
+
+    const shutdown = (signal: string) => {
+      console.log(`${signal} received. Closing server...`);
+
+      server.close(() => {
+        void (async () => {
+          await (await import("mongoose")).default.disconnect();
+
+          console.log("MongoDB disconnected.");
+
+          process.exit(0);
+        })();
+      });
+    };
+
+    process.once("SIGINT", () => shutdown("SIGINT"));
+
+    process.once("SIGTERM", () => shutdown("SIGTERM"));
+  } catch (error) {
+    console.error("Server startup failed:", error);
+
     process.exit(1);
-  });
-});
+  }
+}
+
+void startServer();

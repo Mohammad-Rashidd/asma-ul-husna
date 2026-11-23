@@ -1,6 +1,4 @@
-import { names } from "../data/names.data.js";
-
-import type { AllahName } from "../types/name.type.js";
+import { Name } from "../models/name.model.js";
 
 interface GetNamesOptions {
   page: number;
@@ -8,83 +6,142 @@ interface GetNamesOptions {
   query?: string;
 }
 
-// Normalize search text
+// Escape special regex characters
 
-function normalizeText(value: string): string {
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Remove Arabic diacritics and tatweel
+
+function normalizeArabic(value: string): string {
   return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]/g, "")
-    .replace(/\u0640/g, "")
-    .trim();
+    .replace(/\u0640/g, "");
 }
 
-// Search names
+// Build an actual Unicode character class.
+// This produces literal Arabic combining characters,
+// not JavaScript-style \u escapes in the MongoDB regex.
 
-function filterNames(query: string): AllahName[] {
-  const normalizedQuery = normalizeText(query);
+const ARABIC_MARKS_PATTERN = `[${String.fromCharCode(0x064b)}-${String.fromCharCode(0x065f)}${String.fromCharCode(0x0670)}${String.fromCharCode(0x06d6)}-${String.fromCharCode(0x06ed)}${String.fromCharCode(0x08d3)}-${String.fromCharCode(0x08ff)}]*`;
 
-  return names.filter((name) => {
-    const searchableFields = [name.arabic, name.transliteration, name.meaning];
+// Create MongoDB search filter
 
-    return searchableFields.some((field) =>
-      normalizeText(field).includes(normalizedQuery),
-    );
-  });
+function createSearchFilter(query: string) {
+  const value = query.trim();
+
+  // English normalization
+
+  const latinPattern = escapeRegex(
+    value.normalize("NFD").replace(/\p{M}/gu, ""),
+  );
+
+  // Arabic normalization
+
+  const normalizedArabic = normalizeArabic(value);
+
+  // Allow optional Arabic diacritics between letters
+
+  const arabicPattern = Array.from(normalizedArabic)
+    .map(escapeRegex)
+    .join(ARABIC_MARKS_PATTERN);
+
+  return {
+    $or: [
+      {
+        arabic: {
+          $regex: arabicPattern,
+        },
+      },
+
+      {
+        transliteration: {
+          $regex: latinPattern,
+          $options: "i",
+        },
+      },
+
+      {
+        meaning: {
+          $regex: latinPattern,
+          $options: "i",
+        },
+      },
+    ],
+  };
 }
 
-// Get all names with pagination
+// GET ALL NAMES WITH PAGINATION
 
-export function getAllNames(options: GetNamesOptions) {
+export async function getAllNames(options: GetNamesOptions) {
   const { page, limit, query } = options;
 
-  const filteredNames = query ? filterNames(query) : names;
+  const filter = query?.trim() ? createSearchFilter(query) : {};
 
-  const total = filteredNames.length;
+  const skip = (page - 1) * limit;
 
-  const startIndex = (page - 1) * limit;
+  const [result, total] = await Promise.all([
+    Name.find(filter).sort({ id: 1 }).skip(skip).limit(limit).lean().exec(),
 
-  const result = filteredNames.slice(startIndex, startIndex + limit);
+    Name.countDocuments(filter),
+  ]);
 
   return {
     names: result,
 
     pagination: {
       page,
+
       limit,
+
       total,
+
       totalPages: Math.ceil(total / limit),
     },
   };
 }
 
-// Get one name
+// GET INDIVIDUAL NAME
 
-export function getNameById(id: number): AllahName | undefined {
-  return names.find((name) => name.id === id);
+export async function getNameById(id: number) {
+  return Name.findOne({ id }).lean().exec();
 }
 
-// Search names
+// SEARCH NAMES
 
-export function searchNames(query: string): AllahName[] {
-  return filterNames(query);
+export async function searchNames(query: string) {
+  return Name.find(createSearchFilter(query)).sort({ id: 1 }).lean().exec();
 }
 
-// Get previous and next names
+// GET PREVIOUS AND NEXT NAMES
 
-export function getRelatedNames(id: number) {
-  const currentIndex = names.findIndex((name) => name.id === id);
+export async function getRelatedNames(id: number) {
+  const current = await Name.findOne({ id }).lean().exec();
 
-  if (currentIndex === -1) {
+  if (!current) {
     return null;
   }
 
+  const [previous, next] = await Promise.all([
+    Name.findOne({
+      id: { $lt: id },
+    })
+      .sort({ id: -1 })
+      .lean()
+      .exec(),
+
+    Name.findOne({
+      id: { $gt: id },
+    })
+      .sort({ id: 1 })
+      .lean()
+      .exec(),
+  ]);
+
   return {
-    current: names[currentIndex],
-
-    previous: names[currentIndex - 1] ?? null,
-
-    next: names[currentIndex + 1] ?? null,
+    current,
+    previous,
+    next,
   };
 }
