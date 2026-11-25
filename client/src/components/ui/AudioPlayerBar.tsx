@@ -50,7 +50,7 @@ function AudioPlayerBar() {
   if (!currentName) return null;
 
   return (
-    <div className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-5xl rounded-2xl border border-brand-900/15 bg-white/95 p-4 shadow-xl backdrop-blur-md">
+    <div className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-5xl rounded-2xl border border-brand-900/15 bg-white/95 p-4 shadow-xl backdrop-blur-md dark:bg-[#1b2e26]/95">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         {/* PLAYBACK CONTROLS */}
 

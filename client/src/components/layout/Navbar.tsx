@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 
 import { Link, useLocation } from "react-router";
 
-import { Heart, Menu, X } from "lucide-react";
+import { Heart, Menu, X, Sun, Moon } from "lucide-react";
 
 import { useFavorites } from "../../features/names/context/FavoritesContext";
+
+import { useTheme } from "../../context/ThemeContext";
 
 const navItems = [
   {
@@ -31,6 +33,8 @@ function Navbar() {
 
   const { favoriteIds } = useFavorites();
 
+  const { theme, toggleTheme } = useTheme();
+
   const location = useLocation();
 
   // Close mobile menu when route changes
@@ -39,7 +43,7 @@ function Navbar() {
     setIsMenuOpen(false);
   }, [location.pathname]);
 
-  // Handle navigation to homepage sections
+  // Handle homepage section navigation
 
   useEffect(() => {
     if (!location.hash) return;
@@ -58,23 +62,17 @@ function Navbar() {
     };
   }, [location.pathname, location.hash]);
 
-  // Render navigation links
+  // Navigation links
 
-  const renderNavItems = (mobile = false) => {
+  const renderNavItems = () => {
     return navItems.map((item) => (
       <Link
         key={item.label}
         to={item.to}
         onClick={() => setIsMenuOpen(false)}
-        className={
-          mobile
-            ? "flex items-center justify-between text-sm font-medium text-ink-900/80 transition-colors hover:text-brand-900"
-            : "flex items-center gap-1 text-sm font-medium text-ink-900/70 transition-colors hover:text-brand-900"
-        }
+        className="flex items-center gap-1 text-sm font-medium text-ink-900/70 transition-colors hover:text-brand-900"
       >
         <span>{item.label}</span>
-
-        {/* Favourite Count */}
 
         {item.showCount && favoriteIds.length > 0 && (
           <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-sage-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-900">
@@ -84,6 +82,30 @@ function Navbar() {
       </Link>
     ));
   };
+
+  // Theme toggle button
+
+  const ThemeToggle = ({ mobile = false }: { mobile?: boolean }) => (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={
+        theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+      }
+      title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      className={`inline-flex items-center justify-center gap-2 rounded-full border border-brand-900/15 bg-white text-brand-900 transition-all duration-300 hover:bg-sage-100 ${
+        mobile ? "w-full px-4 py-3" : "size-10"
+      }`}
+    >
+      {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
+
+      {mobile && (
+        <span className="text-sm font-medium">
+          {theme === "dark" ? "Light Mode" : "Dark Mode"}
+        </span>
+      )}
+    </button>
+  );
 
   return (
     <header className="sticky top-0 z-50 border-b border-brand-900/10 bg-cream-50/95 backdrop-blur-md">
@@ -112,30 +134,38 @@ function Navbar() {
           {renderNavItems()}
         </div>
 
-        {/* Desktop CTA */}
+        {/* Desktop Actions */}
 
-        <Link
-          to="/#names"
-          className="hidden items-center gap-2 rounded-full bg-brand-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-brand-800 md:flex"
-        >
-          <Heart size={16} />
-          Explore Names
-        </Link>
+        <div className="hidden items-center gap-3 md:flex">
+          <ThemeToggle />
+
+          <Link
+            to="/#names"
+            className="flex items-center gap-2 rounded-full bg-brand-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-brand-800"
+          >
+            <Heart size={16} />
+            Explore Names
+          </Link>
+        </div>
 
         {/* Mobile Menu Button */}
 
-        <button
-          type="button"
-          onClick={() => setIsMenuOpen((previous) => !previous)}
-          className="rounded-lg p-2 text-brand-900 transition-colors hover:bg-cream-100 md:hidden"
-          aria-label={
-            isMenuOpen ? "Close navigation menu" : "Open navigation menu"
-          }
-          aria-expanded={isMenuOpen}
-          aria-controls="mobile-navigation"
-        >
-          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((previous) => !previous)}
+            className="rounded-lg p-2 text-brand-900 transition-colors hover:bg-sage-100"
+            aria-label={
+              isMenuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-navigation"
+          >
+            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile Navigation */}
@@ -147,11 +177,13 @@ function Navbar() {
         } border-t border-brand-900/10 bg-cream-50 px-6 py-5 md:hidden`}
       >
         <div className="flex flex-col gap-5">
-          {/* Mobile Navigation Links */}
+          {renderNavItems()}
 
-          {renderNavItems(true)}
+          {/* Mobile Theme Toggle */}
 
-          {/* Mobile CTA */}
+          <ThemeToggle mobile />
+
+          {/* Explore Button */}
 
           <Link
             to="/#names"

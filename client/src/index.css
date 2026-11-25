@@ -1,6 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap");
 
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* Typography */
@@ -15,8 +16,8 @@
   --color-gold-600: #8a6425;
 
   /* Soft Sage Background */
---color-sage-50: #F0F5F1;
---color-sage-100: #E7EFE9;
+  --color-sage-50: #f0f5f1;
+  --color-sage-100: #e7efe9;
 
   /* Accent */
   --color-gold-500: #c6a15b;
@@ -67,4 +68,66 @@ a {
   font-family: var(--font-arabic);
   direction: rtl;
   unicode-bidi: isolate;
+}
+
+/* =====================================
+   DARK THEME
+===================================== */
+
+.dark {
+  color-scheme: dark;
+
+  --color-cream-50: #0c1714;
+  --color-cream-100: #14241e;
+
+  --color-sage-50: #14241e;
+  --color-sage-100: #1a3028;
+
+  --color-ink-900: #e5eee8;
+
+  --color-gold-500: #d7b979;
+  --color-gold-600: #d7b979;
+}
+
+/* White surfaces become dark surfaces */
+
+.dark .bg-white {
+  background-color: #1b2e26;
+}
+
+/* Brand text becomes readable */
+
+.dark .text-brand-900 {
+  color: #a6d6bb;
+}
+
+/* Improve borders */
+
+.dark [class*="border-brand-900"] {
+  border-color: rgb(166 214 187 / 18%);
+}
+
+/* Favourite button background */
+
+.dark .bg-red-50 {
+  background-color: #3b2426;
+}
+
+/* Error and favourite text */
+
+.dark .text-red-600 {
+  color: #fca5a5;
+}
+
+/* Smooth theme transitions */
+
+body,
+header,
+section,
+footer,
+article {
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease;
 }
