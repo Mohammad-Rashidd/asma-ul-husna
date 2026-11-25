@@ -2,11 +2,11 @@ import { useMemo, useState } from "react";
 
 import { Play, Search } from "lucide-react";
 
-import { names } from "../data/names";
-
 import NameCard from "./NameCard";
 
 import NameSearch from "./NameSearch";
+
+import { useNames } from "../context/NamesContext";
 
 import { useAudioPlayer } from "../context/AudioPlayerContext";
 
@@ -24,7 +24,15 @@ function normalizeSearchText(value: string): string {
 }
 
 function NamesSection() {
+  // Names from MongoDB through Express API
+
+  const { names, isLoading, error, refetch } = useNames();
+
+  // Search state
+
   const [query, setQuery] = useState("");
+
+  // Audio context
 
   const { playAll, isPlaying, playbackMode } = useAudioPlayer();
 
@@ -42,7 +50,9 @@ function NamesSection() {
         normalizeSearchText(value).includes(searchTerm),
       );
     });
-  }, [query]);
+  }, [query, names]);
+
+  // Check playlist status
 
   const isPlaylistPlaying = isPlaying && playbackMode === "playlist";
 
@@ -68,13 +78,14 @@ function NamesSection() {
             reflect upon their significance.
           </p>
 
-          {/* Play All Button */}
+          {/* Play All Names Button */}
 
           <div className="mt-8 flex justify-center">
             <button
               type="button"
               onClick={() => void playAll()}
-              className="inline-flex items-center gap-2 rounded-full bg-brand-900 px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-brand-800 hover:shadow-md"
+              disabled={isLoading || !!error || names.length === 0}
+              className="inline-flex items-center gap-2 rounded-full bg-brand-900 px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-brand-800 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Play size={17} fill="currentColor" />
 
@@ -83,24 +94,60 @@ function NamesSection() {
           </div>
         </div>
 
-        {/* Search */}
+        {/* Search Bar */}
 
         <NameSearch query={query} onQueryChange={setQuery} />
 
-        {/* Search Results Count */}
+        {/* Results Count */}
 
-        <div
-          className="mt-6 text-center text-sm text-ink-900/60"
-          aria-live="polite"
-        >
-          {query.trim()
-            ? `${filteredNames.length} result${filteredNames.length !== 1 ? "s" : ""} found`
-            : `${names.length} Beautiful Names`}
-        </div>
+        {!isLoading && !error && (
+          <div
+            className="mt-6 text-center text-sm text-ink-900/60"
+            aria-live="polite"
+          >
+            {query.trim()
+              ? `${filteredNames.length} result${filteredNames.length !== 1 ? "s" : ""} found`
+              : `${names.length} Beautiful Names`}
+          </div>
+        )}
 
-        {/* Names Grid */}
+        {/* Loading State */}
 
-        {filteredNames.length > 0 ? (
+        {isLoading ? (
+          <div
+            className="mt-16 flex flex-col items-center justify-center"
+            role="status"
+          >
+            <div className="size-10 animate-spin rounded-full border-4 border-brand-900/20 border-t-brand-900" />
+
+            <p className="mt-5 text-sm font-medium text-brand-900">
+              Loading the 99 Beautiful Names...
+            </p>
+          </div>
+        ) : error ? (
+          /* API Error State */
+
+          <div
+            className="mx-auto mt-14 max-w-lg rounded-2xl border border-red-200 bg-white px-6 py-12 text-center shadow-sm"
+            role="alert"
+          >
+            <h3 className="text-xl font-bold text-brand-900">
+              Unable to Load Names
+            </h3>
+
+            <p className="mt-3 text-sm leading-7 text-ink-900/60">{error}</p>
+
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="mt-6 rounded-full bg-brand-900 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+            >
+              Try Again
+            </button>
+          </div>
+        ) : filteredNames.length > 0 ? (
+          /* Names Grid */
+
           <div
             dir="rtl"
             className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
@@ -110,10 +157,10 @@ function NamesSection() {
             ))}
           </div>
         ) : (
-          /* No Results */
+          /* No Results State */
 
           <div className="mx-auto mt-14 max-w-lg rounded-2xl border border-brand-900/10 bg-white px-6 py-12 text-center shadow-sm">
-            <Search size={35} className="mx-auto text-gold-600/70" />
+            <Search size={36} className="mx-auto text-gold-600/70" />
 
             <h3 className="mt-5 text-xl font-bold text-brand-900">
               No Names Found
@@ -127,7 +174,7 @@ function NamesSection() {
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="mt-6 rounded-full bg-brand-900 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+              className="mt-6 rounded-full bg-brand-900 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
             >
               Clear Search
             </button>

@@ -243,7 +243,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/31_al_khabir.mp3",
   },
 
-  // 32
   {
     id: 32,
     arabic: "الْحَلِيمُ",
@@ -252,7 +251,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/32_al_halim.mp3",
   },
 
-  // 33
   {
     id: 33,
     arabic: "الْعَظِيمُ",
@@ -261,7 +259,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/33_al_azim.mp3",
   },
 
-  // 34
   {
     id: 34,
     arabic: "الْغَفُورُ",
@@ -270,7 +267,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/34_al_ghafur.mp3",
   },
 
-  // 35
   {
     id: 35,
     arabic: "الشَّكُورُ",
@@ -279,16 +275,14 @@ export const names: AllahName[] = [
     audioUrl: "/audio/35_ash_shakur.mp3",
   },
 
-  // 36
   {
     id: 36,
     arabic: "الْعَلِيُّ",
     transliteration: "Al-Aliyy",
     meaning: "The Most High",
-    audioUrl: "/audio/36_al_aliyy.mp3",
+    audioUrl: "/audio/36_al_ali.mp3",
   },
 
-  // 37
   {
     id: 37,
     arabic: "الْكَبِيرُ",
@@ -297,7 +291,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/37_al_kabir.mp3",
   },
 
-  // 38
   {
     id: 38,
     arabic: "الْحَفِيظُ",
@@ -306,7 +299,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/38_al_hafiz.mp3",
   },
 
-  // 39
   {
     id: 39,
     arabic: "الْمُقِيتُ",
@@ -315,7 +307,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/39_al_muqit.mp3",
   },
 
-  // 40
   {
     id: 40,
     arabic: "الْحَسِيبُ",
@@ -324,7 +315,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/40_al_hasib.mp3",
   },
 
-  // 41
   {
     id: 41,
     arabic: "الْجَلِيلُ",
@@ -333,7 +323,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/41_al_jalil.mp3",
   },
 
-  // 42
   {
     id: 42,
     arabic: "الْكَرِيمُ",
@@ -342,7 +331,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/42_al_karim.mp3",
   },
 
-  // 43
   {
     id: 43,
     arabic: "الرَّقِيبُ",
@@ -351,7 +339,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/43_ar_raqib.mp3",
   },
 
-  // 44
   {
     id: 44,
     arabic: "الْمُجِيبُ",
@@ -360,7 +347,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/44_al_mujib.mp3",
   },
 
-  // 45
   {
     id: 45,
     arabic: "الْوَاسِعُ",
@@ -369,7 +355,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/45_al_wasi.mp3",
   },
 
-  // 46
   {
     id: 46,
     arabic: "الْحَكِيمُ",
@@ -378,7 +363,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/46_al_hakim.mp3",
   },
 
-  // 47
   {
     id: 47,
     arabic: "الْوَدُودُ",
@@ -387,7 +371,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/47_al_wadud.mp3",
   },
 
-  // 48
   {
     id: 48,
     arabic: "الْمَجِيدُ",
@@ -396,16 +379,14 @@ export const names: AllahName[] = [
     audioUrl: "/audio/48_al_majid.mp3",
   },
 
-  // 49
   {
     id: 49,
     arabic: "الْبَاعِثُ",
     transliteration: "Al-Ba'ith",
     meaning: "The Resurrector",
-    audioUrl: "/audio/49_al_baith.mp3",
+    audioUrl: "/audio/49_al_bayes.mp3",
   },
 
-  // 50
   {
     id: 50,
     arabic: "الشَّهِيدُ",
@@ -414,7 +395,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/50_ash_shahid.mp3",
   },
 
-  // 51
   {
     id: 51,
     arabic: "الْحَقُّ",
@@ -423,7 +403,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/51_al_haqq.mp3",
   },
 
-  // 52
   {
     id: 52,
     arabic: "الْوَكِيلُ",
@@ -432,16 +411,14 @@ export const names: AllahName[] = [
     audioUrl: "/audio/52_al_wakil.mp3",
   },
 
-  // 53
   {
     id: 53,
     arabic: "الْقَوِيُّ",
     transliteration: "Al-Qawiyy",
     meaning: "The All-Strong",
-    audioUrl: "/audio/53_al_qawiyy.mp3",
+    audioUrl: "/audio/53_al_qawi.mp3",
   },
 
-  // 54
   {
     id: 54,
     arabic: "الْمَتِينُ",
@@ -450,16 +427,14 @@ export const names: AllahName[] = [
     audioUrl: "/audio/54_al_matin.mp3",
   },
 
-  // 55
   {
     id: 55,
     arabic: "الْوَلِيُّ",
     transliteration: "Al-Waliyy",
     meaning: "The Protecting Friend",
-    audioUrl: "/audio/55_al_waliyy.mp3",
+    audioUrl: "/audio/55_al_wali.mp3",
   },
 
-  // 56
   {
     id: 56,
     arabic: "الْحَمِيدُ",
@@ -468,7 +443,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/56_al_hamid.mp3",
   },
 
-  // 57
   {
     id: 57,
     arabic: "الْمُحْصِي",
@@ -477,7 +451,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/57_al_muhsi.mp3",
   },
 
-  // 58
   {
     id: 58,
     arabic: "الْمُبْدِئُ",
@@ -486,7 +459,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/58_al_mubdi.mp3",
   },
 
-  // 59
   {
     id: 59,
     arabic: "الْمُعِيدُ",
@@ -495,7 +467,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/59_al_muid.mp3",
   },
 
-  // 60
   {
     id: 60,
     arabic: "الْمُحْيِي",
@@ -504,7 +475,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/60_al_muhyi.mp3",
   },
 
-  // 61
   {
     id: 61,
     arabic: "الْمُمِيتُ",
@@ -513,7 +483,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/61_al_mumit.mp3",
   },
 
-  // 62
   {
     id: 62,
     arabic: "الْحَيُّ",
@@ -522,7 +491,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/62_al_hayy.mp3",
   },
 
-  // 63
   {
     id: 63,
     arabic: "الْقَيُّومُ",
@@ -531,7 +499,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/63_al_qayyum.mp3",
   },
 
-  // 64
   {
     id: 64,
     arabic: "الْوَاجِدُ",
@@ -540,16 +507,14 @@ export const names: AllahName[] = [
     audioUrl: "/audio/64_al_wajid.mp3",
   },
 
-  // 65
   {
     id: 65,
     arabic: "الْمَاجِدُ",
     transliteration: "Al-Maajid",
     meaning: "The Illustrious and Noble",
-    audioUrl: "/audio/65_al_maajid.mp3",
+    audioUrl: "/audio/65_al_majid.mp3",
   },
 
-  // 66
   {
     id: 66,
     arabic: "الْوَاحِدُ",
@@ -558,7 +523,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/66_al_wahid.mp3",
   },
 
-  // 67
   {
     id: 67,
     arabic: "الْأَحَدُ",
@@ -567,7 +531,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/67_al_ahad.mp3",
   },
 
-  // 68
   {
     id: 68,
     arabic: "الصَّمَدُ",
@@ -576,7 +539,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/68_as_samad.mp3",
   },
 
-  // 69
   {
     id: 69,
     arabic: "الْقَادِرُ",
@@ -585,7 +547,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/69_al_qadir.mp3",
   },
 
-  // 70
   {
     id: 70,
     arabic: "الْمُقْتَدِرُ",
@@ -594,7 +555,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/70_al_muqtadir.mp3",
   },
 
-  // 71
   {
     id: 71,
     arabic: "الْمُقَدِّمُ",
@@ -603,7 +563,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/71_al_muqaddim.mp3",
   },
 
-  // 72
   {
     id: 72,
     arabic: "الْمُؤَخِّرُ",
@@ -612,7 +571,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/72_al_muakhkhir.mp3",
   },
 
-  // 73
   {
     id: 73,
     arabic: "الْأَوَّلُ",
@@ -621,7 +579,6 @@ export const names: AllahName[] = [
     audioUrl: "/audio/73_al_awwal.mp3",
   },
 
-  // 74
   {
     id: 74,
     arabic: "الْآخِرُ",
@@ -651,7 +608,7 @@ export const names: AllahName[] = [
     arabic: "الْوَالِي",
     transliteration: "Al-Waali",
     meaning: "The Sole Governor",
-    audioUrl: "/audio/77_al_waali.mp3",
+    audioUrl: "/audio/77_al_wali.mp3",
   },
 
   {
@@ -691,7 +648,7 @@ export const names: AllahName[] = [
     arabic: "الْعَفُوُّ",
     transliteration: "Al-Afuww",
     meaning: "The Pardoner",
-    audioUrl: "/audio/82_al_afuww.mp3",
+    audioUrl: "/audio/82_al_afuw.mp3",
   },
 
   {
@@ -715,7 +672,7 @@ export const names: AllahName[] = [
     arabic: "ذُو الْجَلَالِ وَالْإِكْرَامِ",
     transliteration: "Dhul-Jalali wal-Ikram",
     meaning: "Lord of Majesty and Generosity",
-    audioUrl: "/audio/85_dhul_jalali_wal_ikram.mp3",
+    audioUrl: "/audio/85_dhul_jalaal_wal_ikraam.mp3",
   },
 
   {
@@ -731,7 +688,7 @@ export const names: AllahName[] = [
     arabic: "الْجَامِعُ",
     transliteration: "Al-Jami",
     meaning: "The Gatherer",
-    audioUrl: "/audio/87_al_jami.mp3",
+    audioUrl: "/audio/87_al_jame.mp3",
   },
 
   {

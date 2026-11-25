@@ -12,28 +12,32 @@ import { FavoritesProvider } from "./features/names/context/FavoritesContext";
 
 import AudioPlayerBar from "./components/ui/AudioPlayerBar";
 
+import { NamesProvider } from "./features/names/context/NamesContext";
+
 function App() {
   return (
-    <AudioPlayerProvider>
-      <FavoritesProvider>
-        <Routes>
-          <Route path="/" element={<Home />} />
+    <NamesProvider>
+      <AudioPlayerProvider>
+        <FavoritesProvider>
+          <Routes>
+            <Route path="/" element={<Home />} />
 
-          <Route path="/names/:id" element={<NameDetails />} />
+            <Route path="/names/:id" element={<NameDetails />} />
 
-          <Route path="/favourites" element={<Favourites />} />
+            <Route path="/favourites" element={<Favourites />} />
 
-          <Route
-            path="*"
-            element={<h1 className="p-10 text-center">Page not found</h1>}
-          />
-        </Routes>
+            <Route
+              path="*"
+              element={<h1 className="p-10 text-center">Page not found</h1>}
+            />
+          </Routes>
 
-        {/* Global Audio Player */}
+          {/* Global Audio Player */}
 
-        <AudioPlayerBar />
-      </FavoritesProvider>
-    </AudioPlayerProvider>
+          <AudioPlayerBar />
+        </FavoritesProvider>
+      </AudioPlayerProvider>
+    </NamesProvider>
   );
 }
 
