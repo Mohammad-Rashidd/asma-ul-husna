@@ -1,5 +1,6 @@
 import Navbar from "../components/layout/Navbar";
 import NamesSection from "../features/names/components/NamesSection";
+import AboutSection from "../components/sections/AboutSection";
 
 function Home() {
   return (
@@ -46,8 +47,10 @@ function Home() {
         </section>
 
         {/* 99 Names Section */}
-
         <NamesSection />
+
+        {/* About */}
+        <AboutSection />
       </main>
     </>
   );
