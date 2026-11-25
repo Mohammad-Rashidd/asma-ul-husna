@@ -1,6 +1,7 @@
 import Navbar from "../components/layout/Navbar";
 import NamesSection from "../features/names/components/NamesSection";
 import AboutSection from "../components/sections/AboutSection";
+import Footer from "../components/layout/Footer";
 
 function Home() {
   return (
@@ -52,6 +53,9 @@ function Home() {
         {/* About */}
         <AboutSection />
       </main>
+
+      {/* Footer */}
+      <Footer />
     </>
   );
 }
