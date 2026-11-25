@@ -9,49 +9,31 @@ import {
 
 import type { AllahName } from "../types/name";
 
-import { names } from "../data/names";
+import { useNames } from "./NamesContext";
 
 type PlaybackMode = "single" | "playlist";
 
 interface AudioPlayerContextType {
   currentName: AllahName | null;
-
   isPlaying: boolean;
-
   currentTime: number;
-
   duration: number;
-
   repeat: boolean;
-
   volume: number;
-
   playbackRate: number;
-
   playbackMode: PlaybackMode;
-
   hasPrevious: boolean;
-
   hasNext: boolean;
-
   error: string | null;
 
   toggleName: (name: AllahName) => Promise<void>;
-
   playAll: () => Promise<void>;
-
   playNext: () => Promise<void>;
-
   playPrevious: () => Promise<void>;
-
   seek: (time: number) => void;
-
   toggleRepeat: () => void;
-
   setVolume: (volume: number) => void;
-
   setPlaybackRate: (rate: number) => void;
-
   stop: () => void;
 }
 
@@ -61,26 +43,20 @@ interface AudioPlayerProviderProps {
   children: ReactNode;
 }
 
-function findPlayableIndex(startIndex: number, direction: 1 | -1): number {
-  for (
-    let index = startIndex;
-    index >= 0 && index < names.length;
-    index += direction
-  ) {
-    if (names[index].audioUrl) {
-      return index;
-    }
-  }
-
-  return -1;
-}
-
 export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
+  // Get names from MongoDB through NamesContext
+
+  const { names } = useNames();
+
+  // Audio element
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const endedHandlerRef = useRef<(() => void) | null>(null);
 
   const playbackRateRef = useRef(1);
 
-  const endedHandlerRef = useRef<(() => void) | null>(null);
+  // States
 
   const [currentName, setCurrentName] = useState<AllahName | null>(null);
 
@@ -101,6 +77,24 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
   const [error, setError] = useState<string | null>(null);
 
   // --------------------------------------------------
+  // FIND AVAILABLE AUDIO
+  // --------------------------------------------------
+
+  const findPlayableIndex = (startIndex: number, direction: 1 | -1): number => {
+    for (
+      let index = startIndex;
+      index >= 0 && index < names.length;
+      index += direction
+    ) {
+      if (names[index].audioUrl) {
+        return index;
+      }
+    }
+
+    return -1;
+  };
+
+  // --------------------------------------------------
   // CREATE AUDIO INSTANCE
   // --------------------------------------------------
 
@@ -111,11 +105,13 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
     audio.volume = volume;
 
+    audio.defaultPlaybackRate = playbackRate;
+
     audio.playbackRate = playbackRate;
 
     audioRef.current = audio;
 
-    // Audio events
+    // Event handlers
 
     const handleTimeUpdate = () => {
       setCurrentTime(audio.currentTime);
@@ -125,6 +121,7 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
       setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
 
       audio.defaultPlaybackRate = playbackRateRef.current;
+
       audio.playbackRate = playbackRateRef.current;
     };
 
@@ -141,8 +138,6 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
       setCurrentTime(audio.duration || 0);
 
-      // Automatically play next name in playlist mode
-
       endedHandlerRef.current?.();
     };
 
@@ -151,6 +146,8 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
       setError("Unable to load this audio recording.");
     };
+
+    // Register events
 
     audio.addEventListener("timeupdate", handleTimeUpdate);
 
@@ -165,6 +162,8 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
     audio.addEventListener("ended", handleEnded);
 
     audio.addEventListener("error", handleError);
+
+    // Cleanup
 
     return () => {
       audio.pause();
@@ -215,12 +214,14 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
     audio.src = name.audioUrl;
 
-    audio.loop = repeat;
+    audio.loop = mode === "single" && repeat;
 
     audio.load();
 
-    // Apply selected playback speed
+    // Preserve selected speed
+
     audio.defaultPlaybackRate = playbackRateRef.current;
+
     audio.playbackRate = playbackRateRef.current;
 
     setCurrentName(name);
@@ -269,7 +270,7 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
           audio.currentTime = 0;
         }
 
-        audio.loop = repeat;
+        audio.loop = playbackMode === "single" && repeat;
 
         try {
           await audio.play();
@@ -300,8 +301,6 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
       return;
     }
-
-    // Full playlist should progress automatically
 
     setRepeat(false);
 
@@ -353,7 +352,7 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
   };
 
   // --------------------------------------------------
-  // AUTO NEXT
+  // AUTOMATIC NEXT
   // --------------------------------------------------
 
   endedHandlerRef.current = () => {
@@ -377,7 +376,7 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
   };
 
   // --------------------------------------------------
-  // SEEK AUDIO
+  // SEEK
   // --------------------------------------------------
 
   const seek = (time: number) => {
@@ -407,7 +406,7 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
   };
 
   // --------------------------------------------------
-  // VOLUME CONTROL
+  // VOLUME
   // --------------------------------------------------
 
   const setVolume = (value: number) => {
@@ -437,6 +436,7 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
     if (audio) {
       audio.defaultPlaybackRate = rate;
+
       audio.playbackRate = rate;
     }
   };

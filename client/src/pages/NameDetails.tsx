@@ -1,15 +1,19 @@
 import { Link, useParams } from "react-router";
+
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
-import { names } from "../features/names/data/names";
 import Navbar from "../components/layout/Navbar";
 
 import NameAudioButton from "../features/names/components/NameAudioButton";
 
 import FavoriteButton from "../features/names/components/FavoriteButton";
 
+import { useNames } from "../features/names/context/NamesContext";
+
 function NameDetails() {
   const { id } = useParams();
+
+  const { names, isLoading, error, refetch } = useNames();
 
   const nameId = Number(id);
 
@@ -17,24 +21,69 @@ function NameDetails() {
 
   const name = names[currentIndex];
 
-  // Handle invalid name IDs
+  // Loading state
 
-  if (!name) {
+  if (isLoading) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-cream-50 px-6">
-        <h1 className="text-3xl font-bold text-brand-900">Name Not Found</h1>
+      <>
+        <Navbar />
 
-        <Link
-          to="/"
-          className="mt-6 rounded-full bg-brand-900 px-7 py-3 text-white"
-        >
-          Return Home
-        </Link>
-      </main>
+        <main className="flex min-h-screen items-center justify-center bg-cream-50">
+          <p className="font-medium text-brand-900">Loading name details...</p>
+        </main>
+      </>
+    );
+  }
+
+  // API error state
+
+  if (error) {
+    return (
+      <>
+        <Navbar />
+
+        <main className="flex min-h-screen flex-col items-center justify-center bg-cream-50 px-6">
+          <h1 className="text-2xl font-bold text-brand-900">
+            Unable to Load Name
+          </h1>
+
+          <p className="mt-4 text-center text-sm text-ink-900/60">{error}</p>
+
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="mt-6 rounded-full bg-brand-900 px-7 py-3 text-sm font-semibold text-white hover:bg-brand-800"
+          >
+            Try Again
+          </button>
+        </main>
+      </>
+    );
+  }
+
+  // Invalid ID or name not found
+
+  if (!Number.isInteger(nameId) || !name) {
+    return (
+      <>
+        <Navbar />
+
+        <main className="flex min-h-screen flex-col items-center justify-center bg-cream-50 px-6">
+          <h1 className="text-3xl font-bold text-brand-900">Name Not Found</h1>
+
+          <Link
+            to="/#names"
+            className="mt-6 rounded-full bg-brand-900 px-7 py-3 text-white"
+          >
+            Return to Names
+          </Link>
+        </main>
+      </>
     );
   }
 
   const previousName = names[currentIndex - 1];
+
   const nextName = names[currentIndex + 1];
 
   return (
@@ -55,7 +104,9 @@ function NameDetails() {
 
           {/* Name Details Card */}
 
-          <section className="mt-10 rounded-3xl border border-brand-900/10 bg-cream-100 px-6 py-14 text-center shadow-sm sm:px-12">
+          <section className="mt-10 rounded-3xl border border-brand-900/10 bg-white px-6 py-14 text-center shadow-sm sm:px-12">
+            {/* Number */}
+
             <p className="text-sm font-semibold uppercase tracking-[0.25em] text-gold-600">
               Name {String(name.id).padStart(2, "0")} of 99
             </p>
@@ -70,7 +121,7 @@ function NameDetails() {
               {name.arabic}
             </h1>
 
-            {/* Transliteration */}
+            {/* English Name */}
 
             <h2 className="mt-10 text-3xl font-bold text-ink-900 sm:text-4xl">
               {name.transliteration}
@@ -86,7 +137,7 @@ function NameDetails() {
 
             {/* Meaning */}
 
-            <div className="mx-auto mt-8 max-w-xl border-t border-brand-900/10 pt-8">
+            <div className="mx-auto mt-10 max-w-xl border-t border-brand-900/10 pt-8">
               <p className="text-sm font-semibold uppercase tracking-widest text-gold-600">
                 Meaning
               </p>
@@ -94,19 +145,25 @@ function NameDetails() {
               <p className="mt-4 text-xl leading-relaxed text-ink-900/80">
                 {name.meaning}
               </p>
+
+              {name.description && (
+                <p className="mt-5 text-base leading-8 text-ink-900/65">
+                  {name.description}
+                </p>
+              )}
             </div>
           </section>
 
           {/* Previous and Next Navigation */}
 
           <div className="mx-auto mt-7 flex max-w-3xl items-center justify-between gap-3">
-            {/* Previous Name */}
+            {/* Previous */}
 
             {previousName ? (
               <Link
                 to={`/names/${previousName.id}`}
                 aria-label={`Previous name: ${previousName.transliteration}`}
-                className="group inline-flex max-w-[48%] min-w-0 items-center gap-2 rounded-xl border border-brand-900/15 bg-white px-3 py-2.5 shadow-sm transition-all duration-300 hover:border-gold-600/50 hover:shadow-md sm:px-4"
+                className="group inline-flex max-w-[48%] min-w-0 items-center gap-2 rounded-xl border border-brand-900/15 bg-white px-3 py-2.5 shadow-sm transition-all hover:border-gold-600/50 hover:shadow-md sm:px-4"
               >
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sage-100 text-gold-600 transition-colors group-hover:bg-brand-900 group-hover:text-white">
                   <ArrowLeft size={16} />
@@ -126,13 +183,13 @@ function NameDetails() {
               <div />
             )}
 
-            {/* Next Name */}
+            {/* Next */}
 
             {nextName ? (
               <Link
                 to={`/names/${nextName.id}`}
                 aria-label={`Next name: ${nextName.transliteration}`}
-                className="group inline-flex max-w-[48%] min-w-0 items-center justify-end gap-2 rounded-xl border border-brand-900/15 bg-white px-3 py-2.5 text-right shadow-sm transition-all duration-300 hover:border-gold-600/50 hover:shadow-md sm:px-4"
+                className="group inline-flex max-w-[48%] min-w-0 items-center justify-end gap-2 rounded-xl border border-brand-900/15 bg-white px-3 py-2.5 text-right shadow-sm transition-all hover:border-gold-600/50 hover:shadow-md sm:px-4"
               >
                 <div className="min-w-0">
                   <p className="text-[10px] font-medium uppercase tracking-wider text-ink-900/50">

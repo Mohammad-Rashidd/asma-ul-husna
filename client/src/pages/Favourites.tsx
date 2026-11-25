@@ -6,14 +6,16 @@ import Navbar from "../components/layout/Navbar";
 
 import NameCard from "../features/names/components/NameCard";
 
-import { names } from "../features/names/data/names";
-
 import { useFavorites } from "../features/names/context/FavoritesContext";
+
+import { useNames } from "../features/names/context/NamesContext";
 
 function Favourites() {
   const { favoriteIds, clearFavorites } = useFavorites();
 
-  // Retrieve favourite names
+  const { names, isLoading, error, refetch } = useNames();
+
+  // Get favourite names from MongoDB data
 
   const favoriteNames = names.filter((name) => favoriteIds.includes(name.id));
 
@@ -46,15 +48,41 @@ function Favourites() {
               Your collection of favourite names of Allah.
             </p>
 
-            <p className="mt-3 text-sm font-medium text-gold-600">
-              {favoriteNames.length} Favourite
-              {favoriteNames.length !== 1 ? "s" : ""}
-            </p>
+            {!isLoading && !error && (
+              <p className="mt-3 text-sm font-medium text-gold-600">
+                {favoriteNames.length} Favourite
+                {favoriteNames.length !== 1 ? "s" : ""}
+              </p>
+            )}
           </div>
 
-          {/* Favourite Names */}
+          {/* Loading State */}
 
-          {favoriteNames.length > 0 ? (
+          {isLoading ? (
+            <div className="mt-16 text-center">
+              <p className="font-medium text-brand-900">
+                Loading your favourites...
+              </p>
+            </div>
+          ) : error ? (
+            /* API Error */
+
+            <div className="mx-auto mt-16 max-w-lg rounded-2xl border border-red-200 bg-white px-6 py-12 text-center shadow-sm">
+              <h2 className="text-xl font-bold text-brand-900">
+                Unable to Load Favourites
+              </h2>
+
+              <p className="mt-3 text-sm text-ink-900/60">{error}</p>
+
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="mt-6 rounded-full bg-brand-900 px-7 py-3 text-sm font-semibold text-white hover:bg-brand-800"
+              >
+                Try Again
+              </button>
+            </div>
+          ) : favoriteNames.length > 0 ? (
             <>
               {/* Clear All */}
 
@@ -68,7 +96,7 @@ function Favourites() {
                 </button>
               </div>
 
-              {/* Grid */}
+              {/* Favourite Grid */}
 
               <div
                 dir="rtl"
