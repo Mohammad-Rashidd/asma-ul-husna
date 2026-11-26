@@ -18,34 +18,42 @@ function NameAudioButton({ name, variant = "compact" }: NameAudioButtonProps) {
 
   const isLarge = variant === "large";
 
+  const hasAudio = Boolean(name.audioUrl);
+
+  const label = !hasAudio
+    ? `Audio unavailable for ${name.transliteration}`
+    : playing
+      ? `Pause ${name.transliteration}`
+      : `Play ${name.transliteration}`;
+
   return (
     <button
       type="button"
       onClick={() => void toggleName(name)}
-      aria-label={
-        playing
-          ? `Pause ${name.transliteration}`
-          : `Play ${name.transliteration}`
-      }
-      title={
-        name.audioUrl
-          ? `Play ${name.transliteration}`
-          : "Recording not added yet"
-      }
+      disabled={!hasAudio}
+      aria-label={label}
+      aria-pressed={hasAudio ? playing : undefined}
+      title={label}
       className={
         isLarge
-          ? "inline-flex items-center justify-center gap-3 rounded-full bg-brand-900 px-7 py-3.5 font-semibold text-white transition-all hover:bg-brand-800"
-          : "flex size-10 shrink-0 items-center justify-center rounded-full bg-cream-100 text-brand-900 transition-all hover:bg-brand-900 hover:text-white"
+          ? `inline-flex items-center justify-center gap-3 rounded-full bg-brand-900 px-7 py-3.5 font-semibold text-white transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600 hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50`
+          : `flex size-10 shrink-0 items-center justify-center rounded-full bg-cream-100 text-brand-900 transition-all hover:bg-brand-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600 disabled:cursor-not-allowed disabled:opacity-50`
       }
     >
       {playing ? (
-        <Pause size={isLarge ? 20 : 17} />
+        <Pause size={isLarge ? 20 : 17} aria-hidden="true" />
       ) : (
-        <Play size={isLarge ? 20 : 17} />
+        <Play size={isLarge ? 20 : 17} aria-hidden="true" />
       )}
 
       {isLarge && (
-        <span>{playing ? "Pause Audio" : "Listen to Pronunciation"}</span>
+        <span>
+          {!hasAudio
+            ? "Audio Unavailable"
+            : playing
+              ? "Pause Audio"
+              : "Listen to Pronunciation"}
+        </span>
       )}
     </button>
   );

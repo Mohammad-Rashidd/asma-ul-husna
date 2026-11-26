@@ -19,7 +19,10 @@ function NameCard({ name }: NameCardProps) {
       {/* Number and Action Buttons */}
 
       <div className="flex items-center justify-between">
-        <span className="flex size-9 items-center justify-center rounded-full bg-cream-100 text-sm font-semibold text-brand-900">
+        <span
+          aria-hidden="true"
+          className="flex size-9 items-center justify-center rounded-full bg-cream-100 text-sm font-semibold text-brand-900"
+        >
           {String(name.id).padStart(2, "0")}
         </span>
 

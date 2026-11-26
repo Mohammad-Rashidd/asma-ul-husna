@@ -14,21 +14,23 @@ function FavoriteButton({ nameId, variant = "compact" }: FavoriteButtonProps) {
 
   const isLarge = variant === "large";
 
+  const label = favorite ? "Remove from favourites" : "Add to favourites";
+
   return (
     <button
       type="button"
       onClick={() => toggleFavorite(nameId)}
-      aria-label={favorite ? "Remove from favourites" : "Add to favourites"}
+      aria-label={label}
       aria-pressed={favorite}
-      title={favorite ? "Remove from favourites" : "Add to favourites"}
+      title={label}
       className={
         isLarge
-          ? `inline-flex items-center justify-center gap-2 rounded-full border px-6 py-3.5 font-semibold transition-all ${
+          ? `inline-flex items-center justify-center gap-2 rounded-full border px-6 py-3.5 font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600 ${
               favorite
                 ? "border-red-200 bg-red-50 text-red-600"
                 : "border-brand-900/15 bg-white text-brand-900 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
             }`
-          : `flex size-10 shrink-0 items-center justify-center rounded-full transition-all ${
+          : `flex size-10 shrink-0 items-center justify-center rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600 ${
               favorite
                 ? "bg-red-50 text-red-600"
                 : "bg-cream-100 text-brand-900 hover:bg-red-50 hover:text-red-600"
@@ -38,6 +40,7 @@ function FavoriteButton({ nameId, variant = "compact" }: FavoriteButtonProps) {
       <Heart
         size={isLarge ? 19 : 18}
         fill={favorite ? "currentColor" : "none"}
+        aria-hidden="true"
       />
 
       {isLarge && (

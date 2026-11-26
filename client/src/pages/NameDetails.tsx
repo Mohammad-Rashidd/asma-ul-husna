@@ -29,7 +29,13 @@ function NameDetails() {
         <Navbar />
 
         <main className="flex min-h-screen items-center justify-center bg-cream-50">
-          <p className="font-medium text-brand-900">Loading name details...</p>
+          <p
+            role="status"
+            aria-live="polite"
+            className="font-medium text-brand-900"
+          >
+            Loading name details...
+          </p>
         </main>
       </>
     );
@@ -47,12 +53,14 @@ function NameDetails() {
             Unable to Load Name
           </h1>
 
-          <p className="mt-4 text-center text-sm text-ink-900/60">{error}</p>
+          <p role="alert" className="mt-4 text-center text-sm text-ink-900/60">
+            {error}
+          </p>
 
           <button
             type="button"
             onClick={() => void refetch()}
-            className="mt-6 rounded-full bg-brand-900 px-7 py-3 text-sm font-semibold text-white hover:bg-brand-800"
+            className="mt-6 rounded-full bg-brand-900 px-7 py-3 text-sm font-semibold text-white hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600"
           >
             Try Again
           </button>
@@ -73,7 +81,7 @@ function NameDetails() {
 
           <Link
             to="/#names"
-            className="mt-6 rounded-full bg-brand-900 px-7 py-3 text-white"
+            className="mt-6 rounded-full bg-brand-900 px-7 py-3 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600"
           >
             Return to Names
           </Link>
@@ -96,15 +104,19 @@ function NameDetails() {
 
           <Link
             to="/#names"
-            className="inline-flex items-center gap-2 text-sm font-medium text-brand-900 transition-colors hover:text-gold-600"
+            aria-label="Back to all 99 names"
+            className="inline-flex items-center gap-2 rounded-sm text-sm font-medium text-brand-900 transition-colors hover:text-gold-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={18} aria-hidden="true" />
             Back to All Names
           </Link>
 
           {/* Name Details Card */}
 
-          <section className="mt-10 rounded-3xl border border-brand-900/10 bg-white px-6 py-14 text-center shadow-sm sm:px-12">
+          <section
+            aria-labelledby="name-title"
+            className="mt-10 rounded-3xl border border-brand-900/10 bg-white px-6 py-14 text-center shadow-sm sm:px-12"
+          >
             {/* Number */}
 
             <p className="text-sm font-semibold uppercase tracking-[0.25em] text-gold-600">
@@ -114,6 +126,7 @@ function NameDetails() {
             {/* Arabic Name */}
 
             <h1
+              id="name-title"
               className="arabic mt-10 text-6xl leading-relaxed text-brand-900 sm:text-8xl"
               dir="rtl"
               lang="ar"
@@ -156,16 +169,22 @@ function NameDetails() {
 
           {/* Previous and Next Navigation */}
 
-          <div className="mx-auto mt-7 flex max-w-3xl items-center justify-between gap-3">
+          <nav
+            aria-label="Name navigation"
+            className="mx-auto mt-7 flex max-w-3xl items-center justify-between gap-3"
+          >
             {/* Previous */}
 
             {previousName ? (
               <Link
                 to={`/names/${previousName.id}`}
                 aria-label={`Previous name: ${previousName.transliteration}`}
-                className="group inline-flex max-w-[48%] min-w-0 items-center gap-2 rounded-xl border border-brand-900/15 bg-white px-3 py-2.5 shadow-sm transition-all hover:border-gold-600/50 hover:shadow-md sm:px-4"
+                className="group inline-flex max-w-[48%] min-w-0 items-center gap-2 rounded-xl border border-brand-900/15 bg-white px-3 py-2.5 shadow-sm transition-all hover:border-gold-600/50 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600 sm:px-4"
               >
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sage-100 text-gold-600 transition-colors group-hover:bg-brand-900 group-hover:text-white">
+                <div
+                  aria-hidden="true"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sage-100 text-gold-600 transition-colors group-hover:bg-brand-900 group-hover:text-white"
+                >
                   <ArrowLeft size={16} />
                 </div>
 
@@ -180,7 +199,7 @@ function NameDetails() {
                 </div>
               </Link>
             ) : (
-              <div />
+              <div aria-hidden="true" />
             )}
 
             {/* Next */}
@@ -189,7 +208,7 @@ function NameDetails() {
               <Link
                 to={`/names/${nextName.id}`}
                 aria-label={`Next name: ${nextName.transliteration}`}
-                className="group inline-flex max-w-[48%] min-w-0 items-center justify-end gap-2 rounded-xl border border-brand-900/15 bg-white px-3 py-2.5 text-right shadow-sm transition-all hover:border-gold-600/50 hover:shadow-md sm:px-4"
+                className="group inline-flex max-w-[48%] min-w-0 items-center justify-end gap-2 rounded-xl border border-brand-900/15 bg-white px-3 py-2.5 text-right shadow-sm transition-all hover:border-gold-600/50 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600 sm:px-4"
               >
                 <div className="min-w-0">
                   <p className="text-[10px] font-medium uppercase tracking-wider text-ink-900/50">
@@ -201,14 +220,17 @@ function NameDetails() {
                   </p>
                 </div>
 
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sage-100 text-gold-600 transition-colors group-hover:bg-brand-900 group-hover:text-white">
+                <div
+                  aria-hidden="true"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sage-100 text-gold-600 transition-colors group-hover:bg-brand-900 group-hover:text-white"
+                >
                   <ArrowRight size={16} />
                 </div>
               </Link>
             ) : (
-              <div />
+              <div aria-hidden="true" />
             )}
-          </div>
+          </nav>
         </div>
       </main>
     </>

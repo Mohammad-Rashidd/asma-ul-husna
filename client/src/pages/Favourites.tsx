@@ -29,16 +29,20 @@ function Favourites() {
 
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-brand-900 transition-colors hover:text-gold-600"
+            className="inline-flex items-center gap-2 rounded-sm text-sm font-medium text-brand-900 transition-colors hover:text-gold-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={18} aria-hidden="true" />
             Back to Home
           </Link>
 
           {/* Heading */}
 
           <div className="mx-auto mt-12 max-w-2xl text-center">
-            <Heart size={35} className="mx-auto text-gold-600" />
+            <Heart
+              size={35}
+              aria-hidden="true"
+              className="mx-auto text-gold-600"
+            />
 
             <h1 className="mt-5 text-3xl font-bold text-brand-900 sm:text-4xl">
               My Favourites
@@ -49,7 +53,10 @@ function Favourites() {
             </p>
 
             {!isLoading && !error && (
-              <p className="mt-3 text-sm font-medium text-gold-600">
+              <p
+                aria-live="polite"
+                className="mt-3 text-sm font-medium text-gold-600"
+              >
                 {favoriteNames.length} Favourite
                 {favoriteNames.length !== 1 ? "s" : ""}
               </p>
@@ -60,7 +67,11 @@ function Favourites() {
 
           {isLoading ? (
             <div className="mt-16 text-center">
-              <p className="font-medium text-brand-900">
+              <p
+                role="status"
+                aria-live="polite"
+                className="font-medium text-brand-900"
+              >
                 Loading your favourites...
               </p>
             </div>
@@ -72,12 +83,14 @@ function Favourites() {
                 Unable to Load Favourites
               </h2>
 
-              <p className="mt-3 text-sm text-ink-900/60">{error}</p>
+              <p role="alert" className="mt-3 text-sm text-ink-900/60">
+                {error}
+              </p>
 
               <button
                 type="button"
                 onClick={() => void refetch()}
-                className="mt-6 rounded-full bg-brand-900 px-7 py-3 text-sm font-semibold text-white hover:bg-brand-800"
+                className="mt-6 rounded-full bg-brand-900 px-7 py-3 text-sm font-semibold text-white hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600"
               >
                 Try Again
               </button>
@@ -90,7 +103,7 @@ function Favourites() {
                 <button
                   type="button"
                   onClick={clearFavorites}
-                  className="text-sm font-semibold text-red-600 transition-colors hover:text-red-700"
+                  className="rounded-sm text-sm font-semibold text-red-600 transition-colors hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-600"
                 >
                   Clear All
                 </button>
@@ -100,6 +113,7 @@ function Favourites() {
 
               <div
                 dir="rtl"
+                aria-label="Favourite names"
                 className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
               >
                 {favoriteNames.map((name) => (
@@ -111,7 +125,11 @@ function Favourites() {
             /* Empty State */
 
             <div className="mx-auto mt-16 max-w-lg rounded-2xl border border-brand-900/10 bg-white px-6 py-14 text-center shadow-sm">
-              <Heart size={42} className="mx-auto text-gold-600/60" />
+              <Heart
+                size={42}
+                aria-hidden="true"
+                className="mx-auto text-gold-600/60"
+              />
 
               <h2 className="mt-5 text-xl font-bold text-brand-900">
                 No Favourites Yet
@@ -124,7 +142,7 @@ function Favourites() {
 
               <Link
                 to="/#names"
-                className="mt-7 inline-flex rounded-full bg-brand-900 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+                className="mt-7 inline-flex rounded-full bg-brand-900 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600"
               >
                 Explore Names
               </Link>
