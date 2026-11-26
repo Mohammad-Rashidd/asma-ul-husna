@@ -2,6 +2,7 @@ import Navbar from "../components/layout/Navbar";
 import NamesSection from "../features/names/components/NamesSection";
 import AboutSection from "../components/sections/AboutSection";
 import Footer from "../components/layout/Footer";
+import DailyNameSection from "../components/sections/DailyNameSection";
 
 function Home() {
   return (
@@ -49,6 +50,8 @@ function Home() {
 
         {/* 99 Names Section */}
         <NamesSection />
+
+        <DailyNameSection />
 
         {/* About */}
         <AboutSection />
