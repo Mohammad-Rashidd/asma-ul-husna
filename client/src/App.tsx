@@ -1,10 +1,10 @@
 import { Routes, Route } from "react-router";
 
-import Home from "./pages/Home";
+import { lazy, Suspense } from "react";
 
-import NameDetails from "./pages/NameDetails";
-
-import Favourites from "./pages/Favourites";
+const Home = lazy(() => import("./pages/Home"));
+const NameDetails = lazy(() => import("./pages/NameDetails"));
+const Favourites = lazy(() => import("./pages/Favourites"));
 
 import { AudioPlayerProvider } from "./features/names/context/AudioPlayerContext";
 
@@ -22,18 +22,26 @@ function App() {
       <NamesProvider>
         <AudioPlayerProvider>
           <FavoritesProvider>
-            <Routes>
-              <Route path="/" element={<Home />} />
+            <Suspense
+              fallback={
+                <div className="flex min-h-screen items-center justify-center bg-cream-50">
+                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-brand-900 border-t-transparent" />
+                </div>
+              }
+            >
+              <Routes>
+                <Route path="/" element={<Home />} />
 
-              <Route path="/names/:id" element={<NameDetails />} />
+                <Route path="/names/:id" element={<NameDetails />} />
 
-              <Route path="/favourites" element={<Favourites />} />
+                <Route path="/favourites" element={<Favourites />} />
 
-              <Route
-                path="*"
-                element={<h1 className="p-10 text-center">Page not found</h1>}
-              />
-            </Routes>
+                <Route
+                  path="*"
+                  element={<h1 className="p-10 text-center">Page not found</h1>}
+                />
+              </Routes>
+            </Suspense>
 
             {/* Global Audio Player */}
 

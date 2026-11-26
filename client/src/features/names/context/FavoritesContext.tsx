@@ -3,6 +3,8 @@ import {
   useContext,
   useEffect,
   useState,
+  useCallback,
+  useMemo,
   type ReactNode,
 } from "react";
 
@@ -10,11 +12,8 @@ const STORAGE_KEY = "asma-ul-husna-favourites";
 
 interface FavoritesContextType {
   favoriteIds: number[];
-
   isFavorite: (id: number) => boolean;
-
   toggleFavorite: (id: number) => void;
-
   clearFavorites: () => void;
 }
 
@@ -66,13 +65,16 @@ export function FavoritesProvider({ children }: FavoritesProviderProps) {
 
   // Check whether a name is favourite
 
-  const isFavorite = (id: number) => {
-    return favoriteIds.includes(id);
-  };
+  const isFavorite = useCallback(
+    (id: number) => {
+      return favoriteIds.includes(id);
+    },
+    [favoriteIds],
+  );
 
   // Add or remove favourite
 
-  const toggleFavorite = (id: number) => {
+  const toggleFavorite = useCallback((id: number) => {
     setFavoriteIds((previous) => {
       if (previous.includes(id)) {
         return previous.filter((favoriteId) => favoriteId !== id);
@@ -80,23 +82,28 @@ export function FavoritesProvider({ children }: FavoritesProviderProps) {
 
       return [...previous, id];
     });
-  };
+  }, []);
 
   // Clear all favourites
 
-  const clearFavorites = () => {
+  const clearFavorites = useCallback(() => {
     setFavoriteIds([]);
-  };
+  }, []);
+
+  // Memoize context value
+
+  const value = useMemo<FavoritesContextType>(
+    () => ({
+      favoriteIds,
+      isFavorite,
+      toggleFavorite,
+      clearFavorites,
+    }),
+    [favoriteIds, isFavorite, toggleFavorite, clearFavorites],
+  );
 
   return (
-    <FavoritesContext.Provider
-      value={{
-        favoriteIds,
-        isFavorite,
-        toggleFavorite,
-        clearFavorites,
-      }}
-    >
+    <FavoritesContext.Provider value={value}>
       {children}
     </FavoritesContext.Provider>
   );

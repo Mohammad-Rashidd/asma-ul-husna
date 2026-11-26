@@ -3,6 +3,8 @@ import {
   useContext,
   useEffect,
   useState,
+  useCallback,
+  useMemo,
   type ReactNode,
 } from "react";
 
@@ -58,19 +60,22 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
   // Toggle theme
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setTheme((previous) => (previous === "light" ? "dark" : "light"));
-  };
+  }, []);
+
+  // Memoize context value
+
+  const value = useMemo<ThemeContextType>(
+    () => ({
+      theme,
+      toggleTheme,
+    }),
+    [theme, toggleTheme],
+  );
 
   return (
-    <ThemeContext.Provider
-      value={{
-        theme,
-        toggleTheme,
-      }}
-    >
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
 }
 

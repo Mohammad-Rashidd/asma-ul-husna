@@ -4,6 +4,8 @@ import {
   useEffect,
   useRef,
   useState,
+  useCallback,
+  useMemo,
   type ReactNode,
 } from "react";
 
@@ -48,7 +50,7 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
   const { names } = useNames();
 
-  // Audio element
+  // Audio references
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -80,19 +82,22 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
   // FIND AVAILABLE AUDIO
   // --------------------------------------------------
 
-  const findPlayableIndex = (startIndex: number, direction: 1 | -1): number => {
-    for (
-      let index = startIndex;
-      index >= 0 && index < names.length;
-      index += direction
-    ) {
-      if (names[index].audioUrl) {
-        return index;
+  const findPlayableIndex = useCallback(
+    (startIndex: number, direction: 1 | -1): number => {
+      for (
+        let index = startIndex;
+        index >= 0 && index < names.length;
+        index += direction
+      ) {
+        if (names[index].audioUrl) {
+          return index;
+        }
       }
-    }
 
-    return -1;
-  };
+      return -1;
+    },
+    [names],
+  );
 
   // --------------------------------------------------
   // CREATE AUDIO INSTANCE
@@ -194,106 +199,109 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
   // PLAY A NAME
   // --------------------------------------------------
 
-  const playName = async (
-    name: AllahName,
-    mode: PlaybackMode,
-  ): Promise<boolean> => {
-    const audio = audioRef.current;
+  const playName = useCallback(
+    async (name: AllahName, mode: PlaybackMode): Promise<boolean> => {
+      const audio = audioRef.current;
 
-    if (!audio) return false;
+      if (!audio) return false;
 
-    if (!name.audioUrl) {
-      setError(`Audio for ${name.transliteration} is unavailable.`);
+      if (!name.audioUrl) {
+        setError(`Audio for ${name.transliteration} is unavailable.`);
 
-      return false;
-    }
+        return false;
+      }
 
-    setError(null);
+      setError(null);
 
-    audio.pause();
+      audio.pause();
 
-    audio.src = name.audioUrl;
+      audio.src = name.audioUrl;
 
-    audio.loop = mode === "single" && repeat;
+      audio.loop = mode === "single" && repeat;
 
-    audio.load();
+      audio.load();
 
-    // Preserve selected speed
+      // Preserve selected speed
 
-    audio.defaultPlaybackRate = playbackRateRef.current;
+      audio.defaultPlaybackRate = playbackRateRef.current;
 
-    audio.playbackRate = playbackRateRef.current;
+      audio.playbackRate = playbackRateRef.current;
 
-    setCurrentName(name);
+      setCurrentName(name);
 
-    setCurrentTime(0);
+      setCurrentTime(0);
 
-    setDuration(0);
+      setDuration(0);
 
-    setPlaybackMode(mode);
+      setPlaybackMode(mode);
 
-    try {
-      await audio.play();
+      try {
+        await audio.play();
 
-      return true;
-    } catch {
-      setIsPlaying(false);
+        return true;
+      } catch {
+        setIsPlaying(false);
 
-      setError(`Unable to play ${name.transliteration}.`);
+        setError(`Unable to play ${name.transliteration}.`);
 
-      return false;
-    }
-  };
+        return false;
+      }
+    },
+    [repeat],
+  );
 
   // --------------------------------------------------
   // TOGGLE INDIVIDUAL NAME
   // --------------------------------------------------
 
-  const toggleName = async (name: AllahName) => {
-    const audio = audioRef.current;
+  const toggleName = useCallback(
+    async (name: AllahName): Promise<void> => {
+      const audio = audioRef.current;
 
-    if (!audio) return;
+      if (!audio) return;
 
-    if (!name.audioUrl) {
-      setError(`Audio for ${name.transliteration} is unavailable.`);
+      if (!name.audioUrl) {
+        setError(`Audio for ${name.transliteration} is unavailable.`);
 
-      return;
-    }
-
-    setError(null);
-
-    // Same name: Play or Pause
-
-    if (currentName?.id === name.id) {
-      if (audio.paused) {
-        if (audio.ended) {
-          audio.currentTime = 0;
-        }
-
-        audio.loop = playbackMode === "single" && repeat;
-
-        try {
-          await audio.play();
-        } catch {
-          setError("Unable to play this recording.");
-        }
-      } else {
-        audio.pause();
+        return;
       }
 
-      return;
-    }
+      setError(null);
 
-    // Different name: Individual playback
+      // Same name: Play or Pause
 
-    await playName(name, "single");
-  };
+      if (currentName?.id === name.id) {
+        if (audio.paused) {
+          if (audio.ended) {
+            audio.currentTime = 0;
+          }
+
+          audio.loop = playbackMode === "single" && repeat;
+
+          try {
+            await audio.play();
+          } catch {
+            setError("Unable to play this recording.");
+          }
+        } else {
+          audio.pause();
+        }
+
+        return;
+      }
+
+      // Different name: Individual playback
+
+      await playName(name, "single");
+    },
+    [currentName, playbackMode, repeat, playName],
+  );
 
   // --------------------------------------------------
   // PLAY ALL NAMES
   // --------------------------------------------------
 
-  const playAll = async () => {
+  const playAll = useCallback(async (): Promise<void> => {
     const firstIndex = findPlayableIndex(0, 1);
 
     if (firstIndex === -1) {
@@ -309,13 +317,13 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
     }
 
     await playName(names[firstIndex], "playlist");
-  };
+  }, [findPlayableIndex, names, playName]);
 
   // --------------------------------------------------
   // NEXT NAME
   // --------------------------------------------------
 
-  const playNext = async () => {
+  const playNext = useCallback(async (): Promise<void> => {
     if (!currentName) return;
 
     const currentIndex = names.findIndex((name) => name.id === currentName.id);
@@ -329,13 +337,13 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
     }
 
     await playName(names[nextIndex], playbackMode);
-  };
+  }, [currentName, names, findPlayableIndex, playbackMode, playName]);
 
   // --------------------------------------------------
   // PREVIOUS NAME
   // --------------------------------------------------
 
-  const playPrevious = async () => {
+  const playPrevious = useCallback(async (): Promise<void> => {
     if (!currentName) return;
 
     const currentIndex = names.findIndex((name) => name.id === currentName.id);
@@ -349,7 +357,7 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
     }
 
     await playName(names[previousIndex], playbackMode);
-  };
+  }, [currentName, names, findPlayableIndex, playbackMode, playName]);
 
   // --------------------------------------------------
   // AUTOMATIC NEXT
@@ -379,7 +387,7 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
   // SEEK
   // --------------------------------------------------
 
-  const seek = (time: number) => {
+  const seek = useCallback((time: number): void => {
     const audio = audioRef.current;
 
     if (!audio || !Number.isFinite(audio.duration)) {
@@ -387,13 +395,13 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
     }
 
     audio.currentTime = Math.max(0, Math.min(time, audio.duration));
-  };
+  }, []);
 
   // --------------------------------------------------
   // REPEAT
   // --------------------------------------------------
 
-  const toggleRepeat = () => {
+  const toggleRepeat = useCallback((): void => {
     setRepeat((previous) => {
       const next = !previous;
 
@@ -403,13 +411,13 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
       return next;
     });
-  };
+  }, []);
 
   // --------------------------------------------------
   // VOLUME
   // --------------------------------------------------
 
-  const setVolume = (value: number) => {
+  const setVolume = useCallback((value: number): void => {
     const newVolume = Math.max(0, Math.min(1, value));
 
     setVolumeState(newVolume);
@@ -417,13 +425,13 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
     if (audioRef.current) {
       audioRef.current.volume = newVolume;
     }
-  };
+  }, []);
 
   // --------------------------------------------------
   // PLAYBACK SPEED
   // --------------------------------------------------
 
-  const setPlaybackRate = (rate: number) => {
+  const setPlaybackRate = useCallback((rate: number): void => {
     const validRates = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
     if (!validRates.includes(rate)) return;
@@ -439,13 +447,13 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
 
       audio.playbackRate = rate;
     }
-  };
+  }, []);
 
   // --------------------------------------------------
   // STOP
   // --------------------------------------------------
 
-  const stop = () => {
+  const stop = useCallback((): void => {
     const audio = audioRef.current;
 
     if (!audio) return;
@@ -465,7 +473,7 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
     setPlaybackMode("single");
 
     setError(null);
-  };
+  }, []);
 
   // --------------------------------------------------
   // PREVIOUS / NEXT AVAILABILITY
@@ -481,38 +489,68 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
   const hasNext =
     currentIndex !== -1 && findPlayableIndex(currentIndex + 1, 1) !== -1;
 
-  return (
-    <AudioPlayerContext.Provider
-      value={{
-        currentName,
-        isPlaying,
-        currentTime,
-        duration,
-        repeat,
-        volume,
-        playbackRate,
-        playbackMode,
-        hasPrevious,
-        hasNext,
-        error,
+  // --------------------------------------------------
+  // MEMOIZED CONTEXT VALUE
+  // --------------------------------------------------
 
-        toggleName,
-        playAll,
-        playNext,
-        playPrevious,
-        seek,
-        toggleRepeat,
-        setVolume,
-        setPlaybackRate,
-        stop,
-      }}
-    >
+  const value = useMemo<AudioPlayerContextType>(
+    () => ({
+      currentName,
+      isPlaying,
+      currentTime,
+      duration,
+      repeat,
+      volume,
+      playbackRate,
+      playbackMode,
+      hasPrevious,
+      hasNext,
+      error,
+
+      toggleName,
+      playAll,
+      playNext,
+      playPrevious,
+      seek,
+      toggleRepeat,
+      setVolume,
+      setPlaybackRate,
+      stop,
+    }),
+    [
+      currentName,
+      isPlaying,
+      currentTime,
+      duration,
+      repeat,
+      volume,
+      playbackRate,
+      playbackMode,
+      hasPrevious,
+      hasNext,
+      error,
+      toggleName,
+      playAll,
+      playNext,
+      playPrevious,
+      seek,
+      toggleRepeat,
+      setVolume,
+      setPlaybackRate,
+      stop,
+    ],
+  );
+
+  return (
+    <AudioPlayerContext.Provider value={value}>
       {children}
     </AudioPlayerContext.Provider>
   );
 }
 
+// --------------------------------------------------
 // CUSTOM HOOK
+// --------------------------------------------------
 
 export function useAudioPlayer() {
   const context = useContext(AudioPlayerContext);

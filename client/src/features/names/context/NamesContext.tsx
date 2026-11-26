@@ -3,6 +3,7 @@ import {
   useContext,
   useEffect,
   useCallback,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
@@ -15,11 +16,8 @@ import { getAllNames } from "../../../services/namesApi";
 
 interface NamesContextType {
   names: AllahName[];
-
   isLoading: boolean;
-
   error: string | null;
-
   refetch: () => Promise<void>;
 }
 
@@ -31,21 +29,16 @@ interface NamesProviderProps {
 
 export function NamesProvider({ children }: NamesProviderProps) {
   const [names, setNames] = useState<AllahName[]>([]);
-
   const [isLoading, setIsLoading] = useState(true);
-
   const [error, setError] = useState<string | null>(null);
 
   // Fetch names from backend
-
   const fetchNames = useCallback(async () => {
     setIsLoading(true);
-
     setError(null);
 
     try {
       const data = await getAllNames();
-
       setNames(data);
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -61,27 +54,27 @@ export function NamesProvider({ children }: NamesProviderProps) {
   }, []);
 
   // Initial API request
-
   useEffect(() => {
     void fetchNames();
   }, [fetchNames]);
 
+  // Memoize context value
+  const value = useMemo<NamesContextType>(
+    () => ({
+      names,
+      isLoading,
+      error,
+      refetch: fetchNames,
+    }),
+    [names, isLoading, error, fetchNames],
+  );
+
   return (
-    <NamesContext.Provider
-      value={{
-        names,
-        isLoading,
-        error,
-        refetch: fetchNames,
-      }}
-    >
-      {children}
-    </NamesContext.Provider>
+    <NamesContext.Provider value={value}>{children}</NamesContext.Provider>
   );
 }
 
 // Custom Hook
-
 export function useNames() {
   const context = useContext(NamesContext);
 
