@@ -6,13 +6,17 @@ interface GetNamesOptions {
   query?: string;
 }
 
-// Escape special regex characters
+// --------------------------------------------------
+// ESCAPE REGEX SPECIAL CHARACTERS
+// --------------------------------------------------
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// Remove Arabic diacritics and tatweel
+// --------------------------------------------------
+// NORMALIZE ARABIC
+// --------------------------------------------------
 
 function normalizeArabic(value: string): string {
   return value
@@ -20,13 +24,19 @@ function normalizeArabic(value: string): string {
     .replace(/\u0640/g, "");
 }
 
-// Build an actual Unicode character class.
-// This produces literal Arabic combining characters,
-// not JavaScript-style \u escapes in the MongoDB regex.
+// --------------------------------------------------
+// ARABIC DIACRITIC PATTERN
+// --------------------------------------------------
 
-const ARABIC_MARKS_PATTERN = `[${String.fromCharCode(0x064b)}-${String.fromCharCode(0x065f)}${String.fromCharCode(0x0670)}${String.fromCharCode(0x06d6)}-${String.fromCharCode(0x06ed)}${String.fromCharCode(0x08d3)}-${String.fromCharCode(0x08ff)}]*`;
+const ARABIC_MARKS_PATTERN =
+  `[${String.fromCharCode(0x064b)}-${String.fromCharCode(0x065f)}` +
+  `${String.fromCharCode(0x0670)}` +
+  `${String.fromCharCode(0x06d6)}-${String.fromCharCode(0x06ed)}` +
+  `${String.fromCharCode(0x08d3)}-${String.fromCharCode(0x08ff)}]*`;
 
-// Create MongoDB search filter
+// --------------------------------------------------
+// CREATE SEARCH FILTER
+// --------------------------------------------------
 
 function createSearchFilter(query: string) {
   const value = query.trim();
@@ -72,7 +82,9 @@ function createSearchFilter(query: string) {
   };
 }
 
+// --------------------------------------------------
 // GET ALL NAMES WITH PAGINATION
+// --------------------------------------------------
 
 export async function getAllNames(options: GetNamesOptions) {
   const { page, limit, query } = options;
@@ -81,49 +93,54 @@ export async function getAllNames(options: GetNamesOptions) {
 
   const skip = (page - 1) * limit;
 
-  const [result, total] = await Promise.all([
+  const [names, total] = await Promise.all([
     Name.find(filter).sort({ id: 1 }).skip(skip).limit(limit).lean().exec(),
 
-    Name.countDocuments(filter),
+    Name.countDocuments(filter).exec(),
   ]);
 
   return {
-    names: result,
+    names,
 
     pagination: {
       page,
-
       limit,
-
       total,
-
       totalPages: Math.ceil(total / limit),
     },
   };
 }
 
+// --------------------------------------------------
 // GET INDIVIDUAL NAME
+// --------------------------------------------------
 
 export async function getNameById(id: number) {
   return Name.findOne({ id }).lean().exec();
 }
 
+// --------------------------------------------------
 // SEARCH NAMES
+// --------------------------------------------------
 
 export async function searchNames(query: string) {
-  return Name.find(createSearchFilter(query)).sort({ id: 1 }).lean().exec();
-}
+  const value = query.trim();
 
-// GET PREVIOUS AND NEXT NAMES
-
-export async function getRelatedNames(id: number) {
-  const current = await Name.findOne({ id }).lean().exec();
-
-  if (!current) {
-    return null;
+  if (!value) {
+    return [];
   }
 
-  const [previous, next] = await Promise.all([
+  return Name.find(createSearchFilter(value)).sort({ id: 1 }).lean().exec();
+}
+
+// --------------------------------------------------
+// GET PREVIOUS AND NEXT NAMES
+// --------------------------------------------------
+
+export async function getRelatedNames(id: number) {
+  const [current, previous, next] = await Promise.all([
+    Name.findOne({ id }).lean().exec(),
+
     Name.findOne({
       id: { $lt: id },
     })
@@ -138,6 +155,10 @@ export async function getRelatedNames(id: number) {
       .lean()
       .exec(),
   ]);
+
+  if (!current) {
+    return null;
+  }
 
   return {
     current,

@@ -32,17 +32,14 @@ const nameSchema = new Schema<AllahName>(
 
     audioUrl: {
       type: String,
-      required: false,
       trim: true,
     },
 
     description: {
       type: String,
-      required: false,
       trim: true,
     },
   },
-
   {
     timestamps: true,
 
@@ -51,5 +48,8 @@ const nameSchema = new Schema<AllahName>(
     collection: "names",
   },
 );
+
+// The unique index on id is already created by unique: true.
+// No additional index is necessary for the current dataset.
 
 export const Name = model<AllahName>("Name", nameSchema);
