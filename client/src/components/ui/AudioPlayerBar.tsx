@@ -17,7 +17,6 @@ function formatTime(seconds: number) {
   }
 
   const minutes = Math.floor(seconds / 60);
-
   const remainingSeconds = Math.floor(seconds % 60);
 
   return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
@@ -49,6 +48,12 @@ function AudioPlayerBar() {
 
   if (!currentName) return null;
 
+  // Repeat is active only during individual playback.
+  const isRepeatActive = repeat && playbackMode === "single";
+
+  const focusClasses =
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600";
+
   return (
     <div className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-5xl rounded-2xl border border-brand-900/15 bg-white/95 p-4 shadow-xl backdrop-blur-md dark:bg-[#1b2e26]/95">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -62,7 +67,7 @@ function AudioPlayerBar() {
             onClick={() => void playPrevious()}
             disabled={!hasPrevious}
             aria-label="Previous name"
-            className="flex size-9 items-center justify-center rounded-full text-brand-900 transition-colors hover:bg-sage-100 disabled:cursor-not-allowed disabled:opacity-30"
+            className={`flex size-9 items-center justify-center rounded-full text-brand-900 transition-colors hover:bg-sage-100 disabled:cursor-not-allowed disabled:opacity-30 ${focusClasses}`}
           >
             <SkipBack size={19} />
           </button>
@@ -73,7 +78,7 @@ function AudioPlayerBar() {
             type="button"
             onClick={() => void toggleName(currentName)}
             aria-label={isPlaying ? "Pause audio" : "Play audio"}
-            className="flex size-11 items-center justify-center rounded-full bg-brand-900 text-white transition-colors hover:bg-brand-800"
+            className={`flex size-11 items-center justify-center rounded-full bg-brand-900 text-white transition-colors hover:bg-brand-800 ${focusClasses}`}
           >
             {isPlaying ? <Pause size={19} /> : <Play size={19} />}
           </button>
@@ -85,7 +90,7 @@ function AudioPlayerBar() {
             onClick={() => void playNext()}
             disabled={!hasNext}
             aria-label="Next name"
-            className="flex size-9 items-center justify-center rounded-full text-brand-900 transition-colors hover:bg-sage-100 disabled:cursor-not-allowed disabled:opacity-30"
+            className={`flex size-9 items-center justify-center rounded-full text-brand-900 transition-colors hover:bg-sage-100 disabled:cursor-not-allowed disabled:opacity-30 ${focusClasses}`}
           >
             <SkipForward size={19} />
           </button>
@@ -150,10 +155,10 @@ function AudioPlayerBar() {
             type="button"
             onClick={toggleRepeat}
             aria-label="Repeat current name"
-            aria-pressed={repeat}
+            aria-pressed={isRepeatActive}
             title="Repeat current name"
-            className={`flex size-9 items-center justify-center rounded-full transition-colors ${
-              repeat
+            className={`flex size-9 items-center justify-center rounded-full transition-colors ${focusClasses} ${
+              isRepeatActive
                 ? "bg-brand-900 text-white"
                 : "bg-sage-100 text-brand-900 hover:bg-sage-50"
             }`}
@@ -170,18 +175,13 @@ function AudioPlayerBar() {
             }}
             aria-label="Playback speed"
             title="Playback speed"
-            className="rounded-lg border border-brand-900/15 bg-white px-2 py-2 text-xs font-semibold text-brand-900 outline-none focus:border-gold-600"
+            className={`rounded-lg border border-brand-900/15 bg-white px-2 py-2 text-xs font-semibold text-brand-900 outline-none focus:border-gold-600 ${focusClasses}`}
           >
             <option value={0.5}>0.5x</option>
-
             <option value={0.75}>0.75x</option>
-
             <option value={1}>1x</option>
-
             <option value={1.25}>1.25x</option>
-
             <option value={1.5}>1.5x</option>
-
             <option value={2}>2x</option>
           </select>
 
@@ -215,7 +215,7 @@ function AudioPlayerBar() {
             onClick={stop}
             aria-label="Close audio player"
             title="Stop audio"
-            className="flex size-9 items-center justify-center rounded-full text-ink-900/60 transition-colors hover:bg-red-50 hover:text-red-600"
+            className={`flex size-9 items-center justify-center rounded-full text-ink-900/60 transition-colors hover:bg-red-50 hover:text-red-600 ${focusClasses}`}
           >
             <X size={18} />
           </button>

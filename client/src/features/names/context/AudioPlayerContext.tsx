@@ -406,12 +406,12 @@ export function AudioPlayerProvider({ children }: AudioPlayerProviderProps) {
       const next = !previous;
 
       if (audioRef.current) {
-        audioRef.current.loop = next;
+        audioRef.current.loop = playbackMode === "single" && next;
       }
 
       return next;
     });
-  }, []);
+  }, [playbackMode]);
 
   // --------------------------------------------------
   // VOLUME
