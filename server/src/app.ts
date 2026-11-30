@@ -21,6 +21,7 @@ const app = express();
 // ========================================
 // BASIC SECURITY
 // ========================================
+app.set("trust proxy", 1);
 
 app.disable("x-powered-by");
 
