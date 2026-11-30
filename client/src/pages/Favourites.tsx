@@ -10,10 +10,21 @@ import { useFavorites } from "../features/names/context/FavoritesContext";
 
 import { useNames } from "../features/names/context/NamesContext";
 
+import usePageMetadata from "../hooks/usePageMetadata";
+
 function Favourites() {
   const { favoriteIds, clearFavorites } = useFavorites();
 
   const { names, isLoading, error, refetch } = useNames();
+
+  // SEO metadata
+
+  usePageMetadata({
+    title: "My Favourite Names | Asma ul Husna",
+    description:
+      "View and manage your favourite names from the 99 beautiful names of Allah.",
+    noIndex: true,
+  });
 
   // Get favourite names from MongoDB data
 
@@ -78,14 +89,15 @@ function Favourites() {
           ) : error ? (
             /* API Error */
 
-            <div className="mx-auto mt-16 max-w-lg rounded-2xl border border-red-200 bg-white px-6 py-12 text-center shadow-sm">
+            <div
+              role="alert"
+              className="mx-auto mt-16 max-w-lg rounded-2xl border border-red-200 bg-white px-6 py-12 text-center shadow-sm"
+            >
               <h2 className="text-xl font-bold text-brand-900">
                 Unable to Load Favourites
               </h2>
 
-              <p role="alert" className="mt-3 text-sm text-ink-900/60">
-                {error}
-              </p>
+              <p className="mt-3 text-sm text-ink-900/60">{error}</p>
 
               <button
                 type="button"
@@ -111,15 +123,15 @@ function Favourites() {
 
               {/* Favourite Grid */}
 
-              <div
-                dir="rtl"
+              <section
                 aria-label="Favourite names"
+                dir="rtl"
                 className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
               >
                 {favoriteNames.map((name) => (
                   <NameCard key={name.id} name={name} />
                 ))}
-              </div>
+              </section>
             </>
           ) : (
             /* Empty State */

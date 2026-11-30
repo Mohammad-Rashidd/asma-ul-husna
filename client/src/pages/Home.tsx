@@ -3,8 +3,16 @@ import NamesSection from "../features/names/components/NamesSection";
 import AboutSection from "../components/sections/AboutSection";
 import Footer from "../components/layout/Footer";
 import DailyNameSection from "../components/sections/DailyNameSection";
+import usePageMetadata from "../hooks/usePageMetadata";
 
 function Home() {
+  usePageMetadata({
+    title: "Asma ul Husna – 99 Beautiful Names of Allah",
+    description:
+      "Explore the 99 beautiful names of Allah with Arabic text, English meanings, transliteration, audio pronunciation and daily reflections.",
+    path: "/",
+  });
+
   return (
     <>
       <Navbar />

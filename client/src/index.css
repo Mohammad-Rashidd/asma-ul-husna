@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap");
-
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -130,4 +128,13 @@ article {
     background-color 250ms ease,
     color 250ms ease,
     border-color 250ms ease;
+}
+
+/* =====================================
+   BELOW-THE-FOLD RENDERING OPTIMIZATION
+===================================== */
+
+.deferred-render {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1800px;
 }

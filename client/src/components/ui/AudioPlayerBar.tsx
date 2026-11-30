@@ -48,14 +48,17 @@ function AudioPlayerBar() {
 
   if (!currentName) return null;
 
-  // Repeat is active only during individual playback.
   const isRepeatActive = repeat && playbackMode === "single";
 
   const focusClasses =
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600";
 
   return (
-    <div className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-5xl rounded-2xl border border-brand-900/15 bg-white/95 p-4 shadow-xl backdrop-blur-md dark:bg-[#1b2e26]/95">
+    <div
+      role="region"
+      aria-label="Audio player"
+      className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-5xl rounded-2xl border border-brand-900/15 bg-white/95 p-4 shadow-xl backdrop-blur-md dark:bg-[#1b2e26]/95"
+    >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         {/* PLAYBACK CONTROLS */}
 
@@ -66,10 +69,10 @@ function AudioPlayerBar() {
             type="button"
             onClick={() => void playPrevious()}
             disabled={!hasPrevious}
-            aria-label="Previous name"
+            aria-label="Play previous name"
             className={`flex size-9 items-center justify-center rounded-full text-brand-900 transition-colors hover:bg-sage-100 disabled:cursor-not-allowed disabled:opacity-30 ${focusClasses}`}
           >
-            <SkipBack size={19} />
+            <SkipBack size={19} aria-hidden="true" />
           </button>
 
           {/* Play / Pause */}
@@ -78,9 +81,14 @@ function AudioPlayerBar() {
             type="button"
             onClick={() => void toggleName(currentName)}
             aria-label={isPlaying ? "Pause audio" : "Play audio"}
+            aria-pressed={isPlaying}
             className={`flex size-11 items-center justify-center rounded-full bg-brand-900 text-white transition-colors hover:bg-brand-800 ${focusClasses}`}
           >
-            {isPlaying ? <Pause size={19} /> : <Play size={19} />}
+            {isPlaying ? (
+              <Pause size={19} aria-hidden="true" />
+            ) : (
+              <Play size={19} aria-hidden="true" />
+            )}
           </button>
 
           {/* Next */}
@@ -89,10 +97,10 @@ function AudioPlayerBar() {
             type="button"
             onClick={() => void playNext()}
             disabled={!hasNext}
-            aria-label="Next name"
+            aria-label="Play next name"
             className={`flex size-9 items-center justify-center rounded-full text-brand-900 transition-colors hover:bg-sage-100 disabled:cursor-not-allowed disabled:opacity-30 ${focusClasses}`}
           >
-            <SkipForward size={19} />
+            <SkipForward size={19} aria-hidden="true" />
           </button>
         </div>
 
@@ -104,6 +112,7 @@ function AudioPlayerBar() {
               className="arabic text-2xl text-brand-900"
               dir="rtl"
               lang="ar"
+              aria-label={`Arabic name: ${currentName.arabic}`}
             >
               {currentName.arabic}
             </span>
@@ -134,15 +143,20 @@ function AudioPlayerBar() {
               seek(Number(event.target.value));
             }}
             aria-label="Audio progress"
-            className="mt-2 w-full cursor-pointer accent-brand-900 disabled:cursor-not-allowed"
+            aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+            className={`mt-2 w-full cursor-pointer accent-brand-900 disabled:cursor-not-allowed ${focusClasses}`}
           />
 
           {/* Duration */}
 
           <div className="flex justify-between text-xs text-ink-900/50">
-            <span>{formatTime(currentTime)}</span>
+            <span aria-label={`Elapsed time ${formatTime(currentTime)}`}>
+              {formatTime(currentTime)}
+            </span>
 
-            <span>{formatTime(duration)}</span>
+            <span aria-label={`Total duration ${formatTime(duration)}`}>
+              {formatTime(duration)}
+            </span>
           </div>
         </div>
 
@@ -163,7 +177,7 @@ function AudioPlayerBar() {
                 : "bg-sage-100 text-brand-900 hover:bg-sage-50"
             }`}
           >
-            <Repeat size={17} />
+            <Repeat size={17} aria-hidden="true" />
           </button>
 
           {/* Playback Speed */}
@@ -189,9 +203,17 @@ function AudioPlayerBar() {
 
           <div className="flex items-center gap-2">
             {volume === 0 ? (
-              <VolumeX size={18} className="text-brand-900" />
+              <VolumeX
+                size={18}
+                aria-hidden="true"
+                className="text-brand-900"
+              />
             ) : (
-              <Volume2 size={18} className="text-brand-900" />
+              <Volume2
+                size={18}
+                aria-hidden="true"
+                className="text-brand-900"
+              />
             )}
 
             <input
@@ -204,7 +226,8 @@ function AudioPlayerBar() {
                 setVolume(Number(event.target.value));
               }}
               aria-label="Volume"
-              className="w-16 cursor-pointer accent-brand-900"
+              aria-valuetext={`${Math.round(volume * 100)} percent`}
+              className={`w-16 cursor-pointer accent-brand-900 ${focusClasses}`}
             />
           </div>
 
@@ -213,11 +236,11 @@ function AudioPlayerBar() {
           <button
             type="button"
             onClick={stop}
-            aria-label="Close audio player"
+            aria-label="Close audio player and stop playback"
             title="Stop audio"
             className={`flex size-9 items-center justify-center rounded-full text-ink-900/60 transition-colors hover:bg-red-50 hover:text-red-600 ${focusClasses}`}
           >
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -225,7 +248,7 @@ function AudioPlayerBar() {
       {/* ERROR MESSAGE */}
 
       {error && (
-        <p role="status" className="mt-2 text-xs text-red-600">
+        <p role="alert" className="mt-2 text-xs text-red-600">
           {error}
         </p>
       )}

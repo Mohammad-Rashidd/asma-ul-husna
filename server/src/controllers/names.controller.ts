@@ -7,7 +7,9 @@ import {
   getRelatedNames as fetchRelatedNames,
 } from "../services/names.service.js";
 
+// ========================================
 // GET ALL NAMES
+// ========================================
 
 export const getAllNames: RequestHandler = async (req, res) => {
   const page = req.query.page === undefined ? 1 : Number(req.query.page);
@@ -17,15 +19,15 @@ export const getAllNames: RequestHandler = async (req, res) => {
   const query = req.query.q;
 
   if (
-    !Number.isInteger(page) ||
-    !Number.isInteger(limit) ||
+    !Number.isSafeInteger(page) ||
+    !Number.isSafeInteger(limit) ||
     page < 1 ||
+    page > 10000 ||
     limit < 1 ||
     limit > 100
   ) {
     res.status(400).json({
       success: false,
-
       message: "Invalid pagination parameters.",
     });
 
@@ -35,8 +37,16 @@ export const getAllNames: RequestHandler = async (req, res) => {
   if (query !== undefined && typeof query !== "string") {
     res.status(400).json({
       success: false,
-
       message: "Search query must be a string.",
+    });
+
+    return;
+  }
+
+  if (typeof query === "string" && query.length > 100) {
+    res.status(400).json({
+      success: false,
+      message: "Search query must not exceed 100 characters.",
     });
 
     return;
@@ -44,32 +54,28 @@ export const getAllNames: RequestHandler = async (req, res) => {
 
   const result = await fetchAllNames({
     page,
-
     limit,
-
-    query: query as string | undefined,
+    query,
   });
 
   res.status(200).json({
     success: true,
-
     message: "Names retrieved successfully",
-
     data: result.names,
-
     pagination: result.pagination,
   });
 };
 
+// ========================================
 // GET NAME BY ID
+// ========================================
 
 export const getNameById: RequestHandler = async (req, res) => {
   const id = Number(req.params.id);
 
-  if (!Number.isInteger(id) || id < 1) {
+  if (!Number.isSafeInteger(id) || id < 1 || id > 99) {
     res.status(400).json({
       success: false,
-
       message: "Invalid name ID.",
     });
 
@@ -81,7 +87,6 @@ export const getNameById: RequestHandler = async (req, res) => {
   if (!name) {
     res.status(404).json({
       success: false,
-
       message: "Name not found.",
     });
 
@@ -90,14 +95,14 @@ export const getNameById: RequestHandler = async (req, res) => {
 
   res.status(200).json({
     success: true,
-
     message: "Name retrieved successfully",
-
     data: name,
   });
 };
 
+// ========================================
 // SEARCH NAMES
+// ========================================
 
 export const searchNames: RequestHandler = async (req, res) => {
   const query = req.query.q;
@@ -105,8 +110,16 @@ export const searchNames: RequestHandler = async (req, res) => {
   if (typeof query !== "string" || !query.trim()) {
     res.status(400).json({
       success: false,
-
       message: "Please provide a valid search query.",
+    });
+
+    return;
+  }
+
+  if (query.length > 100) {
+    res.status(400).json({
+      success: false,
+      message: "Search query must not exceed 100 characters.",
     });
 
     return;
@@ -116,24 +129,22 @@ export const searchNames: RequestHandler = async (req, res) => {
 
   res.status(200).json({
     success: true,
-
     message: "Search completed successfully",
-
     data: result,
-
     count: result.length,
   });
 };
 
+// ========================================
 // GET PREVIOUS AND NEXT NAMES
+// ========================================
 
 export const getRelatedNames: RequestHandler = async (req, res) => {
   const id = Number(req.params.id);
 
-  if (!Number.isInteger(id) || id < 1) {
+  if (!Number.isSafeInteger(id) || id < 1 || id > 99) {
     res.status(400).json({
       success: false,
-
       message: "Invalid name ID.",
     });
 
@@ -145,7 +156,6 @@ export const getRelatedNames: RequestHandler = async (req, res) => {
   if (!result) {
     res.status(404).json({
       success: false,
-
       message: "Name not found.",
     });
 
@@ -154,9 +164,7 @@ export const getRelatedNames: RequestHandler = async (req, res) => {
 
   res.status(200).json({
     success: true,
-
     message: "Related names retrieved successfully",
-
     data: result,
   });
 };

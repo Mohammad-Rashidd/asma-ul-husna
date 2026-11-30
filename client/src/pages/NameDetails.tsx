@@ -10,6 +10,8 @@ import FavoriteButton from "../features/names/components/FavoriteButton";
 
 import { useNames } from "../features/names/context/NamesContext";
 
+import usePageMetadata from "../hooks/usePageMetadata";
+
 function NameDetails() {
   const { id } = useParams();
 
@@ -20,6 +22,20 @@ function NameDetails() {
   const currentIndex = names.findIndex((name) => name.id === nameId);
 
   const name = names[currentIndex];
+
+  // Dynamic SEO metadata
+
+  usePageMetadata({
+    title: name
+      ? `${name.transliteration} – ${name.meaning} | Asma ul Husna`
+      : "Name Details | Asma ul Husna",
+
+    description: name
+      ? `Discover ${name.transliteration}, one of the 99 beautiful names of Allah. Meaning: ${name.meaning}. Listen to its pronunciation and learn more.`
+      : "Explore the 99 beautiful names of Allah.",
+
+    path: `/names/${nameId}`,
+  });
 
   // Loading state
 

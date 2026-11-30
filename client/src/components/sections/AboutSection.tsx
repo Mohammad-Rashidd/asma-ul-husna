@@ -24,9 +24,13 @@ const features = [
 ];
 
 function AboutSection() {
+  const focusClasses =
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600";
+
   return (
     <section
       id="about"
+      aria-labelledby="about-heading"
       className="scroll-mt-20 bg-cream-50 px-5 py-20 sm:px-6 sm:py-24"
     >
       <div className="mx-auto max-w-7xl">
@@ -37,7 +41,10 @@ function AboutSection() {
             About This Website
           </p>
 
-          <h2 className="mt-5 text-3xl font-bold leading-tight text-brand-900 sm:text-4xl">
+          <h2
+            id="about-heading"
+            className="mt-5 text-3xl font-bold leading-tight text-brand-900 sm:text-4xl"
+          >
             A Journey Through the Beautiful Names of Allah
           </h2>
 
@@ -62,13 +69,19 @@ function AboutSection() {
               >
                 {/* Icon */}
 
-                <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-sage-100 text-brand-900 transition-colors duration-300 group-hover:bg-brand-900 group-hover:text-white">
+                <div
+                  aria-hidden="true"
+                  className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-sage-100 text-brand-900 transition-colors duration-300 group-hover:bg-brand-900 group-hover:text-white"
+                >
                   <Icon size={25} strokeWidth={1.8} />
                 </div>
 
                 {/* Number */}
 
-                <p className="mt-6 text-xs font-semibold tracking-widest text-gold-600">
+                <p
+                  aria-hidden="true"
+                  className="mt-6 text-xs font-semibold tracking-widest text-gold-600"
+                >
                   0{index + 1}
                 </p>
 
@@ -91,7 +104,11 @@ function AboutSection() {
         {/* Closing Message */}
 
         <div className="mt-16 rounded-3xl bg-brand-900 px-6 py-12 text-center sm:px-12 sm:py-16">
-          <p className="arabic text-4xl leading-relaxed text-white sm:text-5xl">
+          <p
+            className="arabic text-4xl leading-relaxed text-white sm:text-5xl"
+            lang="ar"
+            dir="rtl"
+          >
             وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَى
           </p>
 
@@ -103,10 +120,10 @@ function AboutSection() {
 
           <Link
             to="/#names"
-            className="mt-9 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-brand-900 transition-all duration-300 hover:-translate-y-1 hover:bg-cream-100"
+            className={`mt-9 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-brand-900 transition-all duration-300 hover:-translate-y-1 hover:bg-cream-100 ${focusClasses}`}
           >
             Explore the 99 Names
-            <ArrowRight size={17} />
+            <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </div>
       </div>
