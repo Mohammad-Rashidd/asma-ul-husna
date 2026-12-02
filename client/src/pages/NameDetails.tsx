@@ -35,6 +35,9 @@ function NameDetails() {
       : "Explore the 99 beautiful names of Allah.",
 
     path: `/names/${nameId}`,
+
+    noIndex:
+      !isLoading && (Boolean(error) || !Number.isInteger(nameId) || !name),
   });
 
   // Loading state
